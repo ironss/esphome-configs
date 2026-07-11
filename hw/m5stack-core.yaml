@@ -50,12 +50,14 @@ display:
     cs_pin: GPIO14
     dc_pin: GPIO27
     data_rate: 40MHz
-    invert_colors: ${invert_colors}
     pixel_mode: 16bit
+    invert_colors: ${invert_colors}
+    # draw_rounding: 1
     dimensions:
       width: 320
       height: 240
-    transform: # must be explicitly set until bug is fixed
+      pad_width: 80  # for some reason
+    transform: # this section must be present for some reason
       swap_xy: false
       mirror_x: false
       mirror_y: false
