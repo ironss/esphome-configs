@@ -5,14 +5,16 @@ ESPHome notes
 New usage
 =========
 * Get ESPHome fork
-    * git checkout --branch sgi/delay-delta git@github.com-private:ironss/esphome-dev.git
+    * git clone --branch sgi/delay-delta git@github.com-private:ironss/esphome-dev.git
 
 * Get the ESPHome configurations
-    * git checkout git@github.com-private:ironss/esphome-configs.git
+    * git clone git@github.com-private:ironss/esphome-configs.git
 
 * Set up
     * sudo apt install yq
     * sudo apt install libsdl2-dev
+
+* In esp-home-configs,
     * python3 -m venv .venv
     * .venv/bin/pip install uv
     * .venv/bin/uv pip install setuptools wheel
