@@ -1,6 +1,6 @@
 # Configuration for M5Stack Relay
 
-output:
+switch:
   - platform: gpio
     id: rly_A
     pin: GPIO15

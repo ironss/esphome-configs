@@ -110,18 +110,18 @@ binary_sensor:
   - id: !extend btn_A
     on_press:
       then:
-        - output.turn_on: rly_A
-    on_release:
-      then:
-        - output.turn_off: rly_A
+        - switch.turn_on: rly_A
+    # on_release:
+    #   then:
+    #     - switch.turn_off: rly_A
 
   - id: !extend btn_B
     on_press:
       then:
-        - output.turn_on: rly_B
-    on_release:
-      then:
-        - output.turn_off: rly_B
+        - switch.turn_on: rly_B
+    # on_release:
+    #   then:
+    #     - switch.turn_off: rly_B
 
   - id: !extend btn_C
     on_press:
@@ -188,6 +188,22 @@ sensor:
               format: "%.1f"
               args:
                 - x
+
+
+switch:
+  - id: !extend rly_A
+    name: "Relay A"
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - delay: 500ms
+      - switch.turn_off: rly_A
+
+  - id: !extend rly_B
+    name: "Relay B"
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - delay: 500ms
+      - switch.turn_off: rly_B
 
 
 text_sensor:
