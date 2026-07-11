@@ -32,17 +32,25 @@ New usage
         * env $(cat ~/.secrets | xargs) DEVICE=dev-m5c-9001.yaml make
 
 
+Status
+======
+* Updated to ESPHome 2026.6.5
+* Issue with mipip_spi driver, ILI9341 display controller, M5Stack 320x240 display
+    * Fixed in esphome-configs@d119e73e5443139cc297379b5ed40826175a42f7
+* Have not tested sliding window delta filter esphome-dev@ebbd743779d4b137d957f497f8d36bf38b31eedf
+
+
 Old usage
 =========
 
 * Set up ESPHome development fork in esphome-dev
-    * git checkout --branch sgi/delay-delta git@github.com-private:ironss/esphome-dev.git
+    * git clone --branch sgi/delay-delta git@github.com-private:ironss/esphome-dev.git
     * cd esphome-dev
     * script/setup
     * cd ..
 
 * Checkout the config repository
-    * git checkout git@github.com-private:ironss/esphome-configs.git
+    * git clone git@github.com-private:ironss/esphome-configs.git
 
 * Use the config repository
     * cd esphome-configs
@@ -209,3 +217,13 @@ Fonts
         * Put it in the fonts directory
         * Verify that it works
         * Add it to version control, using '-f' to override the ignore.
+
+
+Update ESPHome fork
+===================
+
+* git remote add upstream git@github.com:esphome/esphome.git
+* git fetch upstream dev
+* git branch --track upstream-dev upstream/dev
+* git merge upstream/dev
+
