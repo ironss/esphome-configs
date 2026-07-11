@@ -110,23 +110,27 @@ binary_sensor:
   - id: !extend btn_A
     on_press:
       then:
-        - switch.turn_on: rly_A
-    # on_release:
-    #   then:
-    #     - switch.turn_off: rly_A
+        - switch.turn_on: rly_B
 
   - id: !extend btn_B
     on_press:
       then:
-        - switch.turn_on: rly_B
-    # on_release:
-    #   then:
-    #     - switch.turn_off: rly_B
+        - switch.turn_on: rly_A
 
   - id: !extend btn_C
     on_press:
       then:
+        - lvgl.matrix.button.update:
+            id: sbtn_C
+            control:
+              checked: true
         - lvgl.page.next:
+    on_release:
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_C
+            control:
+              checked: false
 
 
 sensor:
@@ -195,15 +199,37 @@ switch:
     name: "Relay A"
     restore_mode: ALWAYS_OFF
     on_turn_on:
-      - delay: 500ms
-      - switch.turn_off: rly_A
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_A
+            control:
+              checked: true
+        - delay: 500ms
+        - switch.turn_off: rly_A
+    on_turn_off:
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_A
+            control:
+              checked: false
 
   - id: !extend rly_B
     name: "Relay B"
     restore_mode: ALWAYS_OFF
     on_turn_on:
-      - delay: 500ms
-      - switch.turn_off: rly_B
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_B
+            control:
+              checked: true
+        - delay: 500ms
+        - switch.turn_off: rly_B
+    on_turn_off:
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_B
+            control:
+              checked: false
 
 
 text_sensor:
@@ -281,6 +307,35 @@ lvgl:
   displays:
     - disp_A
   buffer_size: 8%
+
+  top_layer:
+    widgets:
+      - buttonmatrix:
+          align: bottom_mid
+          id: soft_buttons
+
+          styles: sbtn_box
+          items:
+            styles: sbtn_unchecked
+            checked:
+              styles: sbtn_checked
+
+          rows:
+            - buttons:
+              - id: sbtn_B
+                text: "B"
+                control:
+                  checkable: true
+
+              - id: sbtn_A
+                text: "A"
+                control:
+                  checkable: true
+
+              - id: sbtn_C
+                text: ">>"
+                control:
+                  checkable: true
   pages:
     - !include
         file: pages-lvgl/page-wifi.yaml
@@ -305,3 +360,24 @@ lvgl:
         vars:
           page_id: page_firmware
           page_title: "Firmware"
+
+  style_definitions:
+    - id: sbtn_box
+      width: 100%
+      height: 30
+      radius: 0
+      # bg_color: red
+      pad_top: 0
+      pad_bottom: 0
+      pad_left: 20
+      pad_right: 20
+      pad_column: 10
+
+    - id: sbtn_unchecked
+      text_color: white
+      bg_color: black
+      radius: 10
+
+    - id: sbtn_checked
+      text_color: blue
+      bg_color: green
