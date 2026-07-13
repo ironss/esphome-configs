@@ -1,0 +1,245 @@
+# ESPHome configuration for M5S-9002
+# Copyright © Stephen Irons 2026
+
+# Hardware
+# * Host
+
+
+substitutions:
+  device_id: m5s-9002
+  device_name: M5S-9002
+  device_manufacturer: Ironspark
+  device_part_number: 99-9002-0012-00
+  device_model: M5RELAY-1
+  device_serial: 99-9002-9002
+  # device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01BB98C0-if00-port0"
+  # device_ipaddr: "192.168.1.156"
+  device_hostname: m5s-9002.local
+  device_uuid: 39abfc1a-3737-4ce9-a4ac-ace59f171f8f
+
+  ha_api_key: !secret m5s-9002-ha_api_key
+  ota_password: !secret m5s-9002-ota_password
+  ap_ssid: !secret m5s-9002-ap_ssid
+  ap_psk: !secret m5s-9002-ap_psk
+  tb_api_key: !secret m5s-9002-tb_api_key
+
+
+esphome:
+  name: ${device_id}
+  friendly_name: ${device_name}
+
+
+api:
+  encryption:
+    key: ${ha_api_key}
+
+
+logger:
+
+
+packages:
+  core_hw: !include
+    file: hw/host_sdl.yaml
+    vars:
+      display_width: 320
+      display_height: 240
+
+  firmware_details: !include
+    file: shared/firmware_details.yaml
+
+  # common: !include
+  #   file: shared/debug-heap.yaml
+
+  fonts: !include
+    file: fonts/fonts-m5stack.yaml
+
+
+binary_sensor:
+  - id: !extend btn_C
+    on_press:
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_C
+            control:
+              checked: true
+        - lvgl.page.next:
+    on_release:
+      then:
+        - lvgl.matrix.button.update:
+            id: sbtn_C
+            control:
+              checked: false
+
+
+sensor:
+  # - platform: internal_temperature
+  #   id: internal_temperature_C
+  #   name: "Internal Temperature"
+  #   update_interval: 15s
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_environment_value_temperature
+  #           text:
+  #             format: "%.1f"
+  #             args:
+  #               - x
+
+  - platform: debug
+    loop_time:
+      id: loop_time_ms
+      name: "Loop time"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_diag_value_loop_time
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+  - id: !extend uptime_s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_uptime
+            text:
+              format: "%.1f"
+              args:
+                - 'x / 3600.0'
+
+  - id: !extend bootcount
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_bootcount
+            text:
+              format: "%.0f"
+              args:
+                - x
+
+  # - id: !extend firmware_version
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_firmware
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
+
+  # - id: !extend build_ulid
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_build_ulid
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
+
+  # - id: !extend esphome_version
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_esphome_version
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
+
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+
+lvgl:
+  displays:
+    - disp_A
+  buffer_size: 8%
+
+  styles: style_default
+  # bg_color: white
+
+  top_layer:
+    widgets:
+      - buttonmatrix:
+          align: bottom_mid
+          id: soft_buttons
+
+          styles: style_sbtn_box
+          items:
+            styles: style_sbtn_unchecked
+            checked:
+              styles: style_sbtn_checked
+
+          rows:
+            - buttons:
+              - id: sbtn_A
+                text: "BTN A"
+                control:
+                  checkable: true
+
+              - id: sbtn_B
+                text: "BTN B"
+                control:
+                  checkable: true
+
+              - id: sbtn_C
+                text: ">>"
+                control:
+                  checkable: true
+  pages:
+    - !include
+        file: pages-lvgl/page-wifi.yaml
+        vars:
+          page_id: page_wifi
+          page_title: "Wi-Fi"
+
+    - !include
+        file: pages-lvgl/page-diag.yaml
+        vars:
+          page_id: page_diag
+          page_title: "Diagnostics"
+
+    - !include
+        file: pages-lvgl/page-environment.yaml
+        vars:
+          page_id: page_environment
+          page_title: "Environment"
+
+    - !include
+        file: pages-lvgl/page-firmware.yaml
+        vars:
+          page_id: page_firmware
+          page_title: "Firmware"
+
+  style_definitions:
+    - id: style_default
+      text_color: black
+      bg_color: white
+
+    - id: style_sbtn_box
+      width: 100%
+      height: 30
+      radius: 0
+      border_width: 0
+      border_color: white
+      # bg_color: white
+      # bg_color: red
+      pad_top: 0
+      pad_bottom: 0
+      pad_left: 20
+      pad_right: 20
+      pad_column: 10
+
+    - id: style_sbtn_unchecked
+      text_font: text_bold
+      text_color: white
+      bg_color: darkgray
+      radius: 10
+
+    - id: style_sbtn_checked
+      text_color: black
+      bg_color: lightgray
