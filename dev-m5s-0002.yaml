@@ -27,6 +27,8 @@ substitutions:
 esphome:
   name: ${device_id}
   friendly_name: ${device_name}
+  includes:
+    - untitled.wav.raw.h
 
   on_boot:
     then:
@@ -104,6 +106,13 @@ wifi:
           text: " "
 
 binary_sensor:
+  - id: !extend btn_A
+    on_press:
+      then:
+        speaker.play:
+          id: speaker_1
+          data: !lambda return untitled_wav_raw;
+
   - id: !extend btn_C
     on_press:
       then:
@@ -269,3 +278,36 @@ lvgl:
         vars:
           page_id: page_firmware
           page_title: "Firmware"
+
+
+
+
+i2s_audio:
+  - id: i2s_audio_1
+    i2s_lrclk_pin: GPIO13
+    i2s_bclk_pin: GPIO12
+    i2s_mclk_pin: GPIO0
+
+speaker:
+  - platform: mixer
+    id: mixer_1
+    output_speaker: speaker_1
+    source_speakers:
+      - id: mixer_1_ch_1
+      - id: mixer_1_ch_2
+
+  - platform: i2s_audio
+    id: speaker_1
+    dac_type: external
+    i2s_audio_id: i2s_audio_1
+    i2s_dout_pin: GPIO15
+
+media_player:
+  - platform: speaker
+    id: media_player_speaker_1
+    announcement_pipeline:
+      id: media_player_speaker_1_announcement_pipeline
+      speaker: mixer_1_ch_1
+    media_pipeline:
+      id: media_player_speaker_1_media_pipeline
+      speaker: mixer_1_ch_2
