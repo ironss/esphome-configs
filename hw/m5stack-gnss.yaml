@@ -31,6 +31,6 @@ uart:
 
   baud_rate: ${gnss_baudrate}
 
-  debug:
-    sequence:
-      - lambda: UARTDebug::log_string(direction, bytes, debug_prefix);
+  # debug:
+  #   sequence:
+  #     - lambda: UARTDebug::log_string(direction, bytes, debug_prefix);
