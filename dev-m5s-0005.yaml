@@ -63,6 +63,9 @@ packages:
     vars:
       invert_colors: false
 
+  m5base: !include
+    file: hw/m5stack-relay.yaml
+
   firmware_details: !include
     file: shared/firmware_details.yaml
 
@@ -71,9 +74,6 @@ packages:
 
   wifi: !include
     file: shared/wifi.yaml
-
-  m5base: !include
-    file: hw/m5stack-relay.yaml
 
   fonts: !include
     file: fonts/fonts-m5stack.yaml
