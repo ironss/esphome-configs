@@ -258,7 +258,7 @@ text_sensor:
 gps:
   - id: gnss_1
     uart_id: uart_1
-    update_interval: 5s
+    update_interval: 30s
 
     latitude:
       name: "GNSS Latitude"
@@ -266,10 +266,15 @@ gps:
         then:
           - lvgl.label.update:
               id: page_location_value_latitude
-              text:
-                format: "%.6f"
-                args:
-                  - x
+              # text:
+              #   format: "%.6f"
+              #   args:
+              #     - x
+              text: !lambda |-
+                float abs_x = x < 0.0f ? -x : x;
+                int degrees = static_cast<int>(abs_x);
+                float minutes = (abs_x - degrees) * 60.0f;
+                return str_sprintf("%s%d° %07.4f'", x < 0.0f ? "-" : "", degrees, minutes);
 
     longitude:
       name: "GNSS Longitude"
@@ -277,10 +282,15 @@ gps:
         then:
           - lvgl.label.update:
               id: page_location_value_longitude
-              text:
-                format: "%.6f"
-                args:
-                  - x
+              # text:
+              #   format: "%.6f"
+              #   args:
+              #     - x
+              text: !lambda |-
+                float abs_x = x < 0.0f ? -x : x;
+                int degrees = static_cast<int>(abs_x);
+                float minutes = (abs_x - degrees) * 60.0f;
+                return str_sprintf("%s%d° %07.4f'", x < 0.0f ? "-" : "", degrees, minutes);
 
     satellites:
       name: "GNSS Satellites"

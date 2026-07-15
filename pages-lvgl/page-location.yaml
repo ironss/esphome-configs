@@ -22,7 +22,7 @@ widgets:
       text_font: text_bold
   - label:
       id: ${page_id}_unit_latitude
-      text: "°"
+      text: ""
       text_font: text_normal
 
   # Longitude
@@ -36,7 +36,7 @@ widgets:
       text_font: text_bold
   - label:
       id: ${page_id}_unit_longitude
-      text: "°"
+      text: ""
       text_font: text_normal
 
   # Satellites
