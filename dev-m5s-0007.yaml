@@ -42,18 +42,6 @@ esphome:
           id: lcd_bl
           level: 100%
 
-      # Set Ublox NEO-M8N GNSS module to 10 s update interval
-      - delay: 2s
-      - uart.write:
-          id: uart_1
-          data: [0xB5, 0x62, 0x06, 0x08, 0x06, 0x00, 0x10, 0x27, 0x01, 0x00, 0x01, 0x00, 0x4D, 0xDD]
-
-      # # One-time persistent save for NEO-M8N after verifying the new rate:
-      # - delay: 1s
-      # - uart.write:
-      #     id: uart_1
-      #     data: [0xB5, 0x62, 0x06, 0x09, 0x0D, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x17, 0x31, 0xBF]
-
 
 esp32:
   board: m5stack-core-esp32
@@ -87,6 +75,7 @@ packages:
       gnss_rx_pin: GPIO16
       gnss_tx_pin: GPIO17
       gnss_baudrate: 9600
+      gnss_update_interval: 10s
 
   firmware_details: !include
     file: shared/firmware_details.yaml
@@ -278,11 +267,10 @@ gps:
         then:
           - lvgl.label.update:
               id: page_location_value_latitude
-              # text:
-              #   format: "%.6f"
-              #   args:
-              #     - x
               text: !lambda |-
+                if (x != x) {
+                  return std::string("--");
+                }
                 float abs_x = x < 0.0f ? -x : x;
                 int degrees = static_cast<int>(abs_x);
                 float minutes = (abs_x - degrees) * 60.0f;
@@ -294,11 +282,10 @@ gps:
         then:
           - lvgl.label.update:
               id: page_location_value_longitude
-              # text:
-              #   format: "%.6f"
-              #   args:
-              #     - x
               text: !lambda |-
+                if (x != x) {
+                  return std::string("--");
+                }
                 float abs_x = x < 0.0f ? -x : x;
                 int degrees = static_cast<int>(abs_x);
                 float minutes = (abs_x - degrees) * 60.0f;

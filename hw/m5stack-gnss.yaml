@@ -2,6 +2,17 @@
 # Copyright © Stephen Irons 2026
 
 # Hardware definition for M5Stack GPS module v1.0
+# * Assumes Ublox NEO-M8N GNSS
+# * Module is connected to the M5Stack via UART
+
+
+esphome:
+  on_boot:
+    then:
+      - delay: 2s
+      - uart.write:  # Set GNSS update interval to 10 s
+          id: ${gnss_uart_id}
+          data: [0xB5, 0x62, 0x06, 0x08, 0x06, 0x00, 0x10, 0x27, 0x01, 0x00, 0x01, 0x00, 0x4D, 0xDD]
 
 
 uart:
