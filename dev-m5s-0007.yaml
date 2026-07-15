@@ -42,6 +42,18 @@ esphome:
           id: lcd_bl
           level: 100%
 
+      # Set Ublox NEO-M8N GNSS module to 10 s update interval
+      - delay: 2s
+      - uart.write:
+          id: uart_1
+          data: [0xB5, 0x62, 0x06, 0x08, 0x06, 0x00, 0x10, 0x27, 0x01, 0x00, 0x01, 0x00, 0x4D, 0xDD]
+
+      # # One-time persistent save for NEO-M8N after verifying the new rate:
+      # - delay: 1s
+      # - uart.write:
+      #     id: uart_1
+      #     data: [0xB5, 0x62, 0x06, 0x09, 0x0D, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x17, 0x31, 0xBF]
+
 
 esp32:
   board: m5stack-core-esp32
@@ -303,30 +315,6 @@ gps:
                 args:
                   - x
 
-#   - platform: ublox
-#     id: gps_1
-#     uart_id: ${gnss_uart_id}
-#     latitude:
-#       name: "GPS Latitude"
-#       on_value:
-#         then:
-#           - lvgl.label.update:
-#               id: page_environment_value_gps_latitude
-#               text:
-#                 format: "%.6f"
-#                 args:
-#                   - x
-
-#     longitude:
-#       name: "GPS Longitude"
-#       on_value:
-#         then:
-#           - lvgl.label.update:
-#               id: page_environment_value_gps_longitude
-#               text:
-#                 format: "%.6f"
-#                 args:
-#                   - x
 
 time:
   - platform: homeassistant
