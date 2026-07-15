@@ -1,0 +1,54 @@
+id: page_location
+layout:
+  type: grid
+  grid_rows: [ content, content, content, content, content, content, content, content, content, content ]
+  grid_columns: [ content, content, content ]
+
+widgets:
+  # Title
+  - label:
+      grid_cell_column_span: 3
+      text: ${page_title}
+      text_font: heading
+
+  # Latitude
+  - label:
+      text: "Latitude"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_latitude
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_latitude
+      text: "°"
+      text_font: text_normal
+
+  # Longitude
+  - label:
+      text: "Longitude"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_longitude
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_longitude
+      text: "°"
+      text_font: text_normal
+
+  # Satellites
+  - label:
+      text: "Satellites"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_satellites
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_satellites
+      text: ""
+      text_font: text_normal

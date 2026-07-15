@@ -1,0 +1,391 @@
+# ESPHome configuration for M5S-0007
+# Copyright © Stephen Irons 2026
+
+# Hardware
+# * M5Stack
+# * GPS module
+#   * GPS_TXD  ESP_RXD  GPIO16
+#   * GPS_RXD  ESP_TXD  GPIO17
+
+
+substitutions:
+  device_id: m5s-0007
+  device_name: M5S-0007
+  device_manufacturer: Ironspark
+  device_part_number: 99-9001-0007-00
+  device_model: M5Stack-1
+  device_serial: 99-9001-0007
+  device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01C9EEEA-if00-port0"
+  device_ipaddr: "192.168.1.12"
+  device_hostname: m5s-0007.local
+  device_uuid: 28e94a62-4487-47bd-8dcc-b75bec4329d4
+
+  ha_api_key: !secret m5s-0007-ha_api_key
+  ota_password: !secret m5s-0007-ota_password
+  ap_ssid: !secret m5s-0007-ap_ssid
+  ap_psk: !secret m5s-0007-ap_psk
+  tb_api_key: !secret m5s-0007-tb_api_key
+
+
+esphome:
+  name: ${device_id}
+  friendly_name: ${device_name}
+  includes:
+    - untitled.wav.raw.h
+
+  on_boot:
+    then:
+      - output.turn_on:
+          id: lcd_bl
+
+      - output.set_level:
+          id: lcd_bl
+          level: 100%
+
+
+esp32:
+  board: m5stack-core-esp32
+  framework:
+    type: esp-idf
+
+
+api:
+  encryption:
+    key: ${ha_api_key}
+
+
+ota:
+  - platform: esphome
+    password: ${ota_password}
+
+
+logger:
+
+
+packages:
+  core_hw: !include
+    file: hw/m5stack-core.yaml
+    vars:
+      invert_colors: true
+
+  gnss_hw: !include
+    file: hw/m5stack-gnss.yaml
+    vars:
+      gnss_uart_id: uart_1
+      gnss_rx_pin: GPIO16
+      gnss_tx_pin: GPIO17
+      gnss_baudrate: 9600
+
+  firmware_details: !include
+    file: shared/firmware_details.yaml
+
+  common: !include
+    file: shared/debug-heap.yaml
+
+  wifi: !include
+    file: shared/wifi.yaml
+
+  fonts: !include
+    file: fonts/fonts-m5stack.yaml
+
+
+wifi:
+  ap:
+    ssid: ${ap_ssid}
+    password: ${ap_psk}
+
+  on_connect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Connected"
+
+  on_disconnect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Disconnected"
+      - lvgl.label.update:
+          id: page_wifi_value_ssid
+          text: " "
+      - lvgl.label.update:
+          id: page_wifi_value_rssi
+          text: "--"
+      - lvgl.label.update:
+          id: page_wifi_value_ipaddr
+          text: " "
+
+binary_sensor:
+  - id: !extend btn_A
+    on_press:
+      then:
+        speaker.play:
+          id: speaker_1
+          data: !lambda return untitled_wav_raw;
+
+  - id: !extend btn_C
+    on_press:
+      then:
+        - lvgl.page.next:
+
+
+sensor:
+  - platform: internal_temperature
+    id: internal_temperature_C
+    name: "Internal Temperature"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_environment_value_temperature
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  - platform: debug
+    loop_time:
+      id: loop_time_ms
+      name: "Loop time"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_diag_value_loop_time
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+  - id: !extend uptime_s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_uptime
+            text:
+              format: "%.1f"
+              args:
+                - 'x / 3600.0'
+
+  - id: !extend bootcount
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_bootcount
+            text:
+              format: "%.0f"
+              args:
+                - x
+
+  - platform: wifi_signal
+    id: wifi_level_dBm
+    name: "WiFi level"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_wifi_value_rssi
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ipaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    ssid:
+      name: "SSID"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ssid
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    mac_address:
+      name: "MAC"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_macaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+  - id: !extend firmware_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_firmware
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend build_ulid
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_build_ulid
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend esphome_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_esphome_version
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+gps:
+  - id: gnss_1
+    uart_id: uart_1
+    update_interval: 5s
+
+    latitude:
+      name: "GNSS Latitude"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_location_value_latitude
+              text:
+                format: "%.6f"
+                args:
+                  - x
+
+    longitude:
+      name: "GNSS Longitude"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_location_value_longitude
+              text:
+                format: "%.6f"
+                args:
+                  - x
+
+    satellites:
+      name: "GNSS Satellites"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_location_value_satellites
+              text:
+                format: "%.0f"
+                args:
+                  - x
+
+#   - platform: ublox
+#     id: gps_1
+#     uart_id: ${gnss_uart_id}
+#     latitude:
+#       name: "GPS Latitude"
+#       on_value:
+#         then:
+#           - lvgl.label.update:
+#               id: page_environment_value_gps_latitude
+#               text:
+#                 format: "%.6f"
+#                 args:
+#                   - x
+
+#     longitude:
+#       name: "GPS Longitude"
+#       on_value:
+#         then:
+#           - lvgl.label.update:
+#               id: page_environment_value_gps_longitude
+#               text:
+#                 format: "%.6f"
+#                 args:
+#                   - x
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+
+lvgl:
+  displays:
+    - disp_A
+  pages:
+    - !include
+        file: pages-lvgl/page-location.yaml
+        vars:
+          page_id: page_location
+          page_title: "Location"
+
+    - !include
+        file: pages-lvgl/page-wifi.yaml
+        vars:
+          page_id: page_wifi
+          page_title: "Wi-Fi"
+
+    - !include
+        file: pages-lvgl/page-diag.yaml
+        vars:
+          page_id: page_diag
+          page_title: "Diagnostics"
+
+    - !include
+        file: pages-lvgl/page-environment.yaml
+        vars:
+          page_id: page_environment
+          page_title: "Environment"
+
+    - !include
+        file: pages-lvgl/page-firmware.yaml
+        vars:
+          page_id: page_firmware
+          page_title: "Firmware"
+
+
+
+
+i2s_audio:
+  - id: i2s_audio_1
+    i2s_lrclk_pin: GPIO13
+    i2s_bclk_pin: GPIO12
+    i2s_mclk_pin: GPIO0
+
+speaker:
+  - platform: mixer
+    id: mixer_1
+    output_speaker: speaker_1
+    source_speakers:
+      - id: mixer_1_ch_1
+      - id: mixer_1_ch_2
+
+  - platform: i2s_audio
+    id: speaker_1
+    dac_type: external
+    i2s_audio_id: i2s_audio_1
+    i2s_dout_pin: GPIO15
+
+media_player:
+  - platform: speaker
+    id: media_player_speaker_1
+    announcement_pipeline:
+      id: media_player_speaker_1_announcement_pipeline
+      speaker: mixer_1_ch_1
+    media_pipeline:
+      id: media_player_speaker_1_media_pipeline
+      speaker: mixer_1_ch_2

@@ -1,0 +1,25 @@
+# ESPHome hardware definition module
+# Copyright © Stephen Irons 2026
+
+# Hardware definition for M5Stack GPS module v1.0
+
+
+uart:
+  id: ${gnss_uart_id}
+  rx_pin:
+    number: ${gnss_rx_pin}
+    mode:
+      input: true
+      pullup: false
+
+  tx_pin:
+    number: ${gnss_tx_pin}
+    mode:
+      output: true
+      pullup: false
+
+  baud_rate: ${gnss_baudrate}
+
+  debug:
+    sequence:
+      - lambda: UARTDebug::log_string(direction, bytes, debug_prefix);
