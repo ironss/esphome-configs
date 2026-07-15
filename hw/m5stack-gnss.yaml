@@ -14,6 +14,15 @@ esphome:
           id: ${gnss_uart_id}
           data: [0xB5, 0x62, 0x06, 0x08, 0x06, 0x00, 0x10, 0x27, 0x01, 0x00, 0x01, 0x00, 0x4D, 0xDD]
 
+gps:
+  - id: ${gnss_id}
+    uart_id: ${gnss_uart_id}
+    update_interval: ${gnss_update_interval}
+
+time:
+  - platform: gps
+    id: ${gnss_id}_time
+    gps_id: ${gnss_id}
 
 uart:
   id: ${gnss_uart_id}
