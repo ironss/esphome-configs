@@ -13,7 +13,7 @@ substitutions:
   device_model: M5Stick-C
   device_serial: 99-9001-0003
   device_uart: "/dev/serial/by-id/usb-Kongou_Hikari_M5Stack_Intf_4152A0BD45-if00-port0"
-  device_ipaddr: "192.168.1.123"
+  # device_ipaddr: "192.168.1.123"
   device_hostname: m5c-0003.local
   device_uuid: 1dea6250-1f83-4351-8ecc-1b40b4ab219d
 

@@ -13,7 +13,7 @@ substitutions:
   device_model: M5Stack-1
   device_serial: 99-9001-0002
   device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01EF578F-if00-port0"
-  device_ipaddr: "192.168.1.122"
+  # device_ipaddr: "192.168.1.122"
   device_hostname: m5s-0002.local
   device_uuid: 43938fa5-2ff3-490e-a329-9826b5338999
 

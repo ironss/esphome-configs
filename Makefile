@@ -24,8 +24,14 @@ ifeq ($(wildcard $(DEVICE_FN)),)
 $(error DEVICE file does not exist: $(DEVICE_FN))
 endif
 
-DEVICE_UART := $(shell  cat $(DEVICE_FN) | yq '.["substitutions"]["device_uart"]')
-DEVICE_IPADDR := $(shell  cat $(DEVICE_FN) | yq '.["substitutions"]["device_ipaddr"]')
+DEVICE_UART := $(shell cat $(DEVICE_FN) | yq -r '.["substitutions"]["device_uart"] // ""')
+DEVICE_IPADDR := $(shell cat $(DEVICE_FN) | yq -r '.["substitutions"]["device_ipaddr"] // ""')
+DEVICE_HOSTNAME := $(shell cat $(DEVICE_FN) | yq -r '.["substitutions"]["device_hostname"] // ""')
+ifneq ($(strip $(DEVICE_IPADDR)),)
+DEVICE_HOST_OR_IP := $(DEVICE_IPADDR)
+else
+DEVICE_HOST_OR_IP := $(DEVICE_HOSTNAME)
+endif
 DEVICE_ADDRESS := $(shell if [ -e "$(DEVICE_UART)" ]; then echo "$(DEVICE_UART)"; else echo "$(DEVICE_IPADDR)"; fi)
 
 BUILD_DIR := .
@@ -161,15 +167,15 @@ logs-uart: $(DEVICE_FN)
 
 # Deploy pre-built file - OTA
 deploy-ota: $(DEVICE_FN)
-	$(ESPHOME_BIN) upload $< --device $(DEVICE_IPADDR)
+	$(ESPHOME_BIN) upload $< --device $(DEVICE_HOST_OR_IP)
 .PHONY: deploy-ota
 
 # Compile, deploy and capture logs - OTA
 run-ota: $(DEVICE_FN) vc-version $(INCLUDE_FILES) $(SECRETS_FN)
-	$(ESPHOME_BIN) run $< --device $(DEVICE_IPADDR)
+	$(ESPHOME_BIN) run $< --device $(DEVICE_HOST_OR_IP)
 .PHONY: run-ota
 
 # Capture logs - OTA
 logs-ota: $(DEVICE_FN)
-	$(ESPHOME_BIN) logs $< --device $(DEVICE_IPADDR)
+	$(ESPHOME_BIN) logs $< --device $(DEVICE_HOST_OR_IP)
 .PHONY: logs-ota
