@@ -1,3 +1,6 @@
+# ESPHome page-description
+# Copyright © Stephen Irons 2026
+
 id: page_location
 layout:
   type: grid
@@ -36,6 +39,62 @@ widgets:
       text_font: text_bold
   - label:
       id: ${page_id}_unit_longitude
+      text: ""
+      text_font: text_normal
+
+  # Course
+  - label:
+      text: "Course"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_course
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_course
+      text: ""
+      text_font: text_normal
+
+  # Speed
+  - label:
+      text: "Speed"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_speed
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_speed
+      text: ""
+      text_font: text_normal
+
+  # Fix timestamp
+  - label:
+      text: "Fix timestamp"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_fix_timestamp
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_fix_timestamp
+      text: ""
+      text_font: text_normal
+
+  # Fix age
+  - label:
+      text: "Fix age"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_fix_age
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_fix_age
       text: ""
       text_font: text_normal
 

@@ -16,7 +16,7 @@ substitutions:
   device_model: M5Stack-1
   device_serial: 99-9001-0007
   device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01C9EEEA-if00-port0"
-  device_ipaddr: "192.168.1.12"
+  device_ipaddr: "192.168.1.128"
   device_hostname: m5s-0007.local
   device_uuid: 28e94a62-4487-47bd-8dcc-b75bec4329d4
 
@@ -268,7 +268,7 @@ gps:
           - lvgl.label.update:
               id: page_location_value_latitude
               text: !lambda |-
-                if (x != x) {  # Check for NaN
+                if (x != x) {  // Check for NaN
                   return std::string("--");
                 }
                 float abs_x = x < 0.0f ? -x : x;
@@ -283,7 +283,7 @@ gps:
           - lvgl.label.update:
               id: page_location_value_longitude
               text: !lambda |-
-                if (x != x) {  # Check for NaN
+                if (x != x) {  // Check for NaN
                   return std::string("--");
                 }
                 float abs_x = x < 0.0f ? -x : x;
@@ -292,7 +292,7 @@ gps:
                 return str_sprintf("%s%d° %07.4f'", x < 0.0f ? "-" : "", degrees, minutes);
 
     satellites:
-      name: "GNSS Satellites"
+      name: "GNSS-1 Satellites"
       on_value:
         then:
           - lvgl.label.update:
