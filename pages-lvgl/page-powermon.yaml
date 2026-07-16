@@ -1,0 +1,111 @@
+# ESPHome LVGL page layout for power monitor
+# Copyright © Stephen Irons 2026
+
+layout:
+  type: grid
+  grid_rows: [ content, content, content, content, content, content, content, content, content, content ]
+  grid_columns: [ content, content, content, content, content]
+
+widgets:
+  # Title
+  - label:
+      grid_cell_column_span: 5
+      text: ${page_title}
+      text_font: heading
+
+  # Bus voltage
+  - label:
+      text: "Bus voltage"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_ch1_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch2_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch3_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_bus_voltage
+      text: "V"
+      text_font: text_normal
+
+  # Shunt voltage
+  - label:
+      text: "Shunt voltage"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_ch1_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch2_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch3_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_shunt_voltage
+      text: "V"
+      text_font: text_normal
+
+  # Current
+  - label:
+      text: "Current"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_ch1_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch2_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch3_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_current
+      text: "A"
+      text_font: text_normal
+
+  # Power
+  - label:
+      text: "Power"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_value_ch1_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch2_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_value_ch3_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_unit_power
+      text: "W"
+      text_font: text_normal
+

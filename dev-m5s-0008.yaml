@@ -1,0 +1,429 @@
+# ESPHome configuration for M5S-0008
+# Copyright © Stephen Irons 2026
+
+# Hardware
+# * PMON-1
+#     * M5Stack Core Grey
+#     * INA3221 Power Monitor
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#         SDA     G21 17 -o   o- 18 G22     SCL
+#                  G2 19 -o   o- 20 G5
+#                 G12 21 -o   o- 22 G13
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
+
+
+substitutions:
+  device_id: m5s-0008
+  device_name: M5S-0008
+  device_manufacturer: Ironspark
+  device_part_number: 99-9001-0008-00
+  device_model: M5Stack-Core-Grey
+  device_serial: 99-9001-0008
+  device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_0189E874-if00-port0"
+  device_hostname: m5s-0008.local
+  device_uuid: 8eab0c0c-461a-405a-82cc-80119bc1c4d8
+
+  ha_api_key: !secret m5s-0008-ha_api_key
+  ota_password: !secret m5s-0008-ota_password
+  ap_ssid: !secret m5s-0008-ap_ssid
+  ap_psk: !secret m5s-0008-ap_psk
+  tb_api_key: !secret m5s-0008-tb_api_key
+
+
+esphome:
+  name: ${device_id}
+  friendly_name: ${device_name}
+
+  on_boot:
+    then:
+      - output.turn_on:
+          id: lcd_bl
+
+      - output.set_level:
+          id: lcd_bl
+          level: 100%
+
+
+esp32:
+  board: m5stack-core-esp32
+  framework:
+    type: esp-idf
+
+
+api:
+  encryption:
+    key: ${ha_api_key}
+
+
+ota:
+  - platform: esphome
+    password: ${ota_password}
+
+
+logger:
+
+
+packages:
+  core_hw: !include
+    file: hw/m5stack-core.yaml
+    vars:
+      invert_colors: false
+
+  firmware_details: !include
+    file: shared/firmware_details.yaml
+
+  common: !include
+    file: shared/debug-heap.yaml
+
+  wifi: !include
+    file: shared/wifi.yaml
+
+  fonts: !include
+    file: fonts/fonts-m5stack.yaml
+
+
+wifi:
+  ap:
+    ssid: ${ap_ssid}
+    password: ${ap_psk}
+
+  on_connect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Connected"
+
+  on_disconnect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Disconnected"
+      - lvgl.label.update:
+          id: page_wifi_value_ssid
+          text: " "
+      - lvgl.label.update:
+          id: page_wifi_value_rssi
+          text: "--"
+      - lvgl.label.update:
+          id: page_wifi_value_ipaddr
+          text: " "
+
+binary_sensor:
+  - id: !extend btn_C
+    on_press:
+      then:
+        - lvgl.page.next:
+
+
+sensor:
+  - platform: internal_temperature
+    id: internal_temperature_C
+    name: "Internal Temperature"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_environment_value_temperature
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  - platform: debug
+    loop_time:
+      id: loop_time_ms
+      name: "Loop time"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_diag_value_loop_time
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+  - id: !extend uptime_s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_uptime
+            text:
+              format: "%.1f"
+              args:
+                - 'x / 3600.0'
+
+  - id: !extend bootcount
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_bootcount
+            text:
+              format: "%.0f"
+              args:
+                - x
+
+  - platform: wifi_signal
+    id: wifi_level_dBm
+    name: "WiFi level"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_wifi_value_rssi
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+
+  - platform: ina3221
+    id: ina3221_1
+    address: 0x40
+    channel_1:
+      shunt_resistance: 0.1 ohm
+      current:
+        name: "INA3221 Channel 1 Current"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch1_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      power:
+        name: "INA3221 Channel 1 Power"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch1_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      bus_voltage:
+        name: "INA3221 Channel 1 Bus Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch1_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      shunt_voltage:
+        name: "INA3221 Channel 1 Shunt Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch1_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
+    channel_2:
+      shunt_resistance: 0.1 ohm
+      current:
+        name: "INA3221 Channel 2 Current"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch2_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      power:
+        name: "INA3221 Channel 2 Power"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch2_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      bus_voltage:
+        name: "INA3221 Channel 2 Bus Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch2_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      shunt_voltage:
+        name: "INA3221 Channel 2 Shunt Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch2_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+    channel_3:
+      shunt_resistance: 0.1 ohm
+      current:
+        name: "INA3221 Channel 3 Current"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch3_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      power:
+        name: "INA3221 Channel 3 Power"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch3_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      bus_voltage:
+        name: "INA3221 Channel 3 Bus Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch3_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+      shunt_voltage:
+        name: "INA3221 Channel 3 Shunt Voltage"
+        on_value:
+          then:
+            - lvgl.label.update:
+                id: page_powermon1_value_ch3_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+    update_interval: 5s
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ipaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    ssid:
+      name: "SSID"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ssid
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    mac_address:
+      name: "MAC"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_macaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+  - id: !extend firmware_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_firmware
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend build_ulid
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_build_ulid
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend esphome_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_esphome_version
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+
+lvgl:
+  displays:
+    - disp_A
+  pages:
+    - !include
+        file: pages-lvgl/page-powermon.yaml
+        vars:
+          page_id: page_powermon1
+          page_title: "Power monitor 1"
+
+    - !include
+        file: pages-lvgl/page-wifi.yaml
+        vars:
+          page_id: page_wifi
+          page_title: "Wi-Fi"
+
+    - !include
+        file: pages-lvgl/page-diag.yaml
+        vars:
+          page_id: page_diag
+          page_title: "Diagnostics"
+
+    - !include
+        file: pages-lvgl/page-environment.yaml
+        vars:
+          page_id: page_environment
+          page_title: "Environment"
+
+    - !include
+        file: pages-lvgl/page-firmware.yaml
+        vars:
+          page_id: page_firmware
+          page_title: "Firmware"
