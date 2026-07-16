@@ -397,6 +397,19 @@ time:
 lvgl:
   displays:
     - disp_A
+  buffer_size: 8%
+
+  style_definitions: !include
+    file: pages-lvgl/styles.yaml
+  styles: style_default
+
+  top_layer: !include
+    file: pages-lvgl/top-layer.yaml
+    vars:
+      sbtn_A_label: "A"
+      sbtn_B_label: "B"
+      sbtn_C_label: ">>"
+
   pages:
     - !include
         file: pages-lvgl/page-powermon-3.yaml
