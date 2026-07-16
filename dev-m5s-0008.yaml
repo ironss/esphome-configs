@@ -228,16 +228,16 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
-      shunt_voltage:
-        name: "S1 Channel 1 Shunt Voltage"
-        on_value:
-          then:
-            - lvgl.label.update:
-                id: pg_pmon1_ch1_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
+      # shunt_voltage:
+      #   name: "S1 Channel 1 Shunt Voltage"
+      #   on_value:
+      #     then:
+      #       - lvgl.label.update:
+      #           id: pg_pmon1_ch1_shunt_voltage
+      #           text:
+      #             format: "%.3f"
+      #             args:
+      #               - x * 1000.0
     channel_2:
       shunt_resistance: 0.1 ohm
       current:
@@ -270,16 +270,16 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
-      shunt_voltage:
-        name: "S1 Channel 2 Shunt Voltage"
-        on_value:
-          then:
-            - lvgl.label.update:
-                id: pg_pmon1_ch2_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
+      # shunt_voltage:
+      #   name: "S1 Channel 2 Shunt Voltage"
+      #   on_value:
+      #     then:
+      #       - lvgl.label.update:
+      #           id: pg_pmon1_ch2_shunt_voltage
+      #           text:
+      #             format: "%.3f"
+      #             args:
+      #               - x * 1000.0
     channel_3:
       shunt_resistance: 0.1 ohm
       current:
@@ -312,16 +312,16 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
-      shunt_voltage:
-        name: "S1 Channel 3 Shunt Voltage"
-        on_value:
-          then:
-            - lvgl.label.update:
-                id: pg_pmon1_ch3_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
+      # shunt_voltage:
+      #   name: "S1 Channel 3 Shunt Voltage"
+      #   on_value:
+      #     then:
+      #       - lvgl.label.update:
+      #           id: pg_pmon1_ch3_shunt_voltage
+      #           text:
+      #             format: "%.3f"
+      #             args:
+      #               - x * 1000.0
 
 text_sensor:
   - platform: wifi_info

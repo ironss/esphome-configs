@@ -4,12 +4,17 @@
 layout:
   type: grid
   grid_rows: [ content, content, content, content, content, content, content, content, content, content ]
-  grid_columns: [ content, content, content, content, content]
+  grid_columns:
+    - content
+    - content
+    - content
+    - content
+    # - content
 
 widgets:
   # Title
   - label:
-      grid_cell_column_span: 5
+      grid_cell_column_span: 4
       text: ${page_title}
       text_font: heading
 
@@ -20,9 +25,9 @@ widgets:
   - label:
       text: "Bus"
       text_font: text_normal
-  - label:
-      text: "Shunt"
-      text_font: text_normal
+#   - label:
+#       text: "Shunt"
+#       text_font: text_normal
   - label:
       text: "Current"
       text_font: text_normal
@@ -39,11 +44,11 @@ widgets:
       grid_cell_x_align: END
       text: "V"
       text_font: text_normal
-  - label:
-      id: ${page_id}_shunt_voltage_unit
-      grid_cell_x_align: END
-      text: "mV"
-      text_font: text_normal
+#   - label:
+#       id: ${page_id}_shunt_voltage_unit
+#       grid_cell_x_align: END
+#       text: "mV"
+#       text_font: text_normal
   - label:
       id: ${page_id}_current_unit
       grid_cell_x_align: END
@@ -64,11 +69,11 @@ widgets:
       grid_cell_x_align: END
       text: "--"
       text_font: text_bold
-  - label:
-      id: ${page_id}_ch1_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+#   - label:
+#       id: ${page_id}_ch1_shunt_voltage
+#       grid_cell_x_align: END
+#       text: "--"
+#       text_font: text_bold
   - label:
       id: ${page_id}_ch1_current
       grid_cell_x_align: END
@@ -89,11 +94,11 @@ widgets:
       grid_cell_x_align: END
       text: "--"
       text_font: text_bold
-  - label:
-      id: ${page_id}_ch2_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+#   - label:
+#       id: ${page_id}_ch2_shunt_voltage
+#       grid_cell_x_align: END
+#       text: "--"
+#       text_font: text_bold
   - label:
       id: ${page_id}_ch2_current
       grid_cell_x_align: END
@@ -114,11 +119,11 @@ widgets:
       grid_cell_x_align: END
       text: "--"
       text_font: text_bold
-  - label:
-      id: ${page_id}_ch3_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+#   - label:
+#       id: ${page_id}_ch3_shunt_voltage
+#       grid_cell_x_align: END
+#       text: "--"
+#       text_font: text_bold
   - label:
       id: ${page_id}_ch3_current
       grid_cell_x_align: END
