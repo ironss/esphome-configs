@@ -328,37 +328,17 @@ lvgl:
     - disp_A
   buffer_size: 8%
 
+  style_definitions: !include
+    file: pages-lvgl/styles.yaml
   styles: style_default
-  # bg_color: white
 
-  top_layer:
-    widgets:
-      - buttonmatrix:
-          align: bottom_mid
-          id: soft_buttons
+  top_layer: !include
+    file: pages-lvgl/top-layer.yaml
+    vars:
+      sbtn_A_label: "Rly B"
+      sbtn_B_label: "Rly A"
+      sbtn_C_label: ">>"
 
-          styles: style_sbtn_box
-          items:
-            styles: style_sbtn_unchecked
-            checked:
-              styles: style_sbtn_checked
-
-          rows:
-            - buttons:
-              - id: sbtn_A
-                text: "B"
-                control:
-                  checkable: true
-
-              - id: sbtn_B
-                text: "A"
-                control:
-                  checkable: true
-
-              - id: sbtn_C
-                text: ">>"
-                control:
-                  checkable: true
   pages:
     - !include
         file: pages-lvgl/page-wifi.yaml
@@ -383,32 +363,3 @@ lvgl:
         vars:
           page_id: page_firmware
           page_title: "Firmware"
-
-  style_definitions:
-    - id: style_default
-      text_color: black
-      bg_color: white
-
-    - id: style_sbtn_box
-      width: 100%
-      height: 30
-      radius: 0
-      border_width: 0
-      border_color: white
-      # bg_color: white
-      # bg_color: red
-      pad_top: 0
-      pad_bottom: 0
-      pad_left: 20
-      pad_right: 20
-      pad_column: 10
-
-    - id: style_sbtn_unchecked
-      text_font: text_bold
-      text_color: white
-      bg_color: darkgray
-      radius: 10
-
-    - id: style_sbtn_checked
-      text_color: black
-      bg_color: lightgray
