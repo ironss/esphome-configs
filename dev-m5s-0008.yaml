@@ -206,6 +206,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch1_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       power:
         name: "INA3221 Channel 1 Power"
         on_value:
@@ -216,7 +223,14 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch1_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
       bus_voltage:
+
         name: "INA3221 Channel 1 Bus Voltage"
         on_value:
           then:
@@ -226,6 +240,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch1_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       shunt_voltage:
         name: "INA3221 Channel 1 Shunt Voltage"
         on_value:
@@ -235,7 +256,13 @@ sensor:
                 text:
                   format: "%.3f"
                   args:
-                    - x
+                    - x * 1000.0
+            - lvgl.label.update:
+                id: page_powermon2_value_ch1_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x * 1000.0
 
     channel_2:
       shunt_resistance: 0.1 ohm
@@ -249,6 +276,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch2_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       power:
         name: "INA3221 Channel 2 Power"
         on_value:
@@ -259,6 +293,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch2_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       bus_voltage:
         name: "INA3221 Channel 2 Bus Voltage"
         on_value:
@@ -269,6 +310,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch2_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       shunt_voltage:
         name: "INA3221 Channel 2 Shunt Voltage"
         on_value:
@@ -278,7 +326,14 @@ sensor:
                 text:
                   format: "%.3f"
                   args:
-                    - x
+                    - x * 1000.0
+            - lvgl.label.update:
+                id: page_powermon2_value_ch2_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x * 1000.0
+
     channel_3:
       shunt_resistance: 0.1 ohm
       current:
@@ -287,6 +342,12 @@ sensor:
           then:
             - lvgl.label.update:
                 id: page_powermon1_value_ch3_current
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch3_current
                 text:
                   format: "%.3f"
                   args:
@@ -301,6 +362,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch3_power
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       bus_voltage:
         name: "INA3221 Channel 3 Bus Voltage"
         on_value:
@@ -311,6 +379,13 @@ sensor:
                   format: "%.3f"
                   args:
                     - x
+            - lvgl.label.update:
+                id: page_powermon2_value_ch3_bus_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x
+
       shunt_voltage:
         name: "INA3221 Channel 3 Shunt Voltage"
         on_value:
@@ -320,7 +395,14 @@ sensor:
                 text:
                   format: "%.3f"
                   args:
-                    - x
+                    - x * 1000.0
+            - lvgl.label.update:
+                id: page_powermon2_value_ch3_shunt_voltage
+                text:
+                  format: "%.3f"
+                  args:
+                    - x * 1000.0
+
     update_interval: 5s
 
 text_sensor:
@@ -403,6 +485,15 @@ lvgl:
         vars:
           page_id: page_powermon1
           page_title: "Power monitor 1"
+
+    - !include
+        file: pages-lvgl/page-powermon-2.yaml
+        vars:
+          page_id: page_powermon2
+          page_title: "Power monitor 2"
+          ch1_name: "Channel 1"
+          ch2_name: "Channel 2"
+          ch3_name: "Channel 3"
 
     - !include
         file: pages-lvgl/page-wifi.yaml

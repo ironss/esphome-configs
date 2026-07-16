@@ -58,7 +58,7 @@ widgets:
       text_font: text_bold
   - label:
       id: ${page_id}_unit_shunt_voltage
-      text: "V"
+      text: "mV"
       text_font: text_normal
 
   # Current
