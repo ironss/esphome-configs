@@ -35,7 +35,6 @@ substitutions:
   device_model: WX433-1
   device_serial: 99-9001-0001
   device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01EDB825-if00-port0"
-  # device_ipaddr: "192.168.1.121"
   device_hostname: m5s-0001.local
   device_uuid: 68e19178-3d74-4e04-a549-5ebc928c7a59
 

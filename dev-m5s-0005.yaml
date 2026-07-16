@@ -2,8 +2,29 @@
 # Copyright © Stephen Irons 2026
 
 # Hardware
-# * M5Stack
-# * Relay base
+# * RLY-1
+#     * M5Stack
+#     * Relay base
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#                 G21 17 -o   o- 18 G22
+#                  G2 19 -o   o- 20 G5
+#       RLY-B     G12 21 -o   o- 22 G13
+#       RLY-A     G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
 
 
 substitutions:
@@ -14,7 +35,6 @@ substitutions:
   device_model: M5RELAY-1
   device_serial: 99-9001-0005
   device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_01BB98C0-if00-port0"
-  # device_ipaddr: "192.168.1.125"
   device_hostname: m5s-0005.local
   device_uuid: db3fc64b-6dab-4623-a621-32026a754518
 
