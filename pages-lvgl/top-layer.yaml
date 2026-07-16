@@ -1,0 +1,30 @@
+# Common top-layer configuration
+# Copyright © Stephen Irons 2026
+
+widgets:
+  - buttonmatrix:
+      align: bottom_mid
+      id: soft_buttons
+
+      styles: style_sbtn_box
+      items:
+        styles: style_sbtn_unchecked
+        checked:
+          styles: style_sbtn_checked
+
+      rows:
+        - buttons:
+          - id: sbtn_A
+            text: ${sbtn_A_label}
+            control:
+              checkable: true
+
+          - id: sbtn_B
+            text: ${sbtn_B_label}
+            control:
+              checkable: true
+
+          - id: sbtn_C
+            text: ${sbtn_C_label}
+            control:
+              checkable: true

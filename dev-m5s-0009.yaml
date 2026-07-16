@@ -1,0 +1,344 @@
+# ESPHome configuration for M5S-0009
+# Copyright © Stephen Irons 2026
+
+# Hardware
+# * PMON-1
+#     * M5Stack Core Grey
+#     * Audio module
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#                 G21 17 -o   o- 18 G22
+#                  G2 19 -o   o- 20 G5
+#                 G12 21 -o   o- 22 G13
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
+
+
+substitutions:
+  device_id: m5s-0009
+  device_name: M5S-0009
+  device_manufacturer: Ironspark
+  device_part_number: 99-9001-0009-00
+  device_model: M5Stack-Core-Grey
+  device_serial: 99-9001-0009
+  device_uart: "/dev/serial/by-id/usb-Silicon_Labs_CP2104_USB_to_UART_Bridge_Controller_0189E8A0-if00-port0"
+  device_hostname: m5s-0009.local
+  device_uuid: 5c5e9f81-959f-40e1-96ba-d328950915a5
+
+  ha_api_key: !secret m5s-0009-ha_api_key
+  ota_password: !secret m5s-0009-ota_password
+  ap_ssid: !secret m5s-0009-ap_ssid
+  ap_psk: !secret m5s-0009-ap_psk
+  tb_api_key: !secret m5s-0009-tb_api_key
+
+
+esphome:
+  name: ${device_id}
+  friendly_name: ${device_name}
+  includes:
+    - untitled.wav.raw.h
+
+  on_boot:
+    then:
+      - output.turn_on:
+          id: lcd_bl
+
+      - output.set_level:
+          id: lcd_bl
+          level: 100%
+
+
+esp32:
+  board: m5stack-core-esp32
+  framework:
+    type: esp-idf
+
+
+api:
+  encryption:
+    key: ${ha_api_key}
+
+
+ota:
+  - platform: esphome
+    password: ${ota_password}
+
+
+logger:
+
+
+packages:
+  core_hw: !include
+    file: hw/m5stack-core.yaml
+    vars:
+      invert_colors: false
+
+  firmware_details: !include
+    file: shared/firmware_details.yaml
+
+  common: !include
+    file: shared/debug-heap.yaml
+
+  wifi: !include
+    file: shared/wifi.yaml
+
+  fonts: !include
+    file: fonts/fonts-m5stack.yaml
+
+
+wifi:
+  ap:
+    ssid: ${ap_ssid}
+    password: ${ap_psk}
+
+  on_connect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Connected"
+
+  on_disconnect:
+    then:
+      - lvgl.label.update:
+          id: page_wifi_value_state
+          text: "Disconnected"
+      - lvgl.label.update:
+          id: page_wifi_value_ssid
+          text: " "
+      - lvgl.label.update:
+          id: page_wifi_value_rssi
+          text: "--"
+      - lvgl.label.update:
+          id: page_wifi_value_ipaddr
+          text: " "
+
+binary_sensor:
+  - id: !extend btn_A
+    on_press:
+      then:
+        speaker.play:
+          id: speaker_1
+          data: !lambda return untitled_wav_raw;
+
+  - id: !extend btn_C
+    on_press:
+      then:
+        - lvgl.page.next:
+
+
+sensor:
+  - platform: internal_temperature
+    id: internal_temperature_C
+    name: "Internal Temperature"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_environment_value_temperature
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  - platform: debug
+    loop_time:
+      id: loop_time_ms
+      name: "Loop time"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_diag_value_loop_time
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+  - id: !extend uptime_s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_uptime
+            text:
+              format: "%.1f"
+              args:
+                - 'x / 3600.0'
+
+  - id: !extend bootcount
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_diag_value_bootcount
+            text:
+              format: "%.0f"
+              args:
+                - x
+
+  - platform: wifi_signal
+    id: wifi_level_dBm
+    name: "WiFi level"
+    update_interval: 15s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_wifi_value_rssi
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ipaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    ssid:
+      name: "SSID"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_ssid
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+    mac_address:
+      name: "MAC"
+      on_value:
+        then:
+          - lvgl.label.update:
+              id: page_wifi_value_macaddr
+              text:
+                format: "%s"
+                args:
+                  - x.c_str()
+
+  - id: !extend firmware_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_firmware
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend build_ulid
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_build_ulid
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - id: !extend esphome_version
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: page_firmware_value_esphome_version
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+
+lvgl:
+  displays:
+    - disp_A
+  buffer_size: 8%
+
+  style_definitions: !include
+    file: pages-lvgl/styles.yaml
+  styles: style_default
+
+  top_layer: !include
+    file: pages-lvgl/top-layer.yaml
+    vars:
+      sbtn_A_label: "A"
+      sbtn_B_label: "B"
+      sbtn_C_label: ">>"
+
+  pages:
+    - !include
+        file: pages-lvgl/page-wifi.yaml
+        vars:
+          page_id: page_wifi
+          page_title: "Wi-Fi"
+
+    - !include
+        file: pages-lvgl/page-diag.yaml
+        vars:
+          page_id: page_diag
+          page_title: "Diagnostics"
+
+    - !include
+        file: pages-lvgl/page-environment.yaml
+        vars:
+          page_id: page_environment
+          page_title: "Environment"
+
+    - !include
+        file: pages-lvgl/page-firmware.yaml
+        vars:
+          page_id: page_firmware
+          page_title: "Firmware"
+
+
+i2s_audio:
+  - id: i2s_audio_1
+    i2s_lrclk_pin: GPIO13
+    i2s_bclk_pin: GPIO12
+    i2s_mclk_pin: GPIO0
+
+speaker:
+  - platform: mixer
+    id: mixer_1
+    output_speaker: speaker_1
+    source_speakers:
+      - id: mixer_1_ch_1
+      - id: mixer_1_ch_2
+
+  - platform: i2s_audio
+    id: speaker_1
+    dac_type: external
+    i2s_audio_id: i2s_audio_1
+    i2s_dout_pin: GPIO15
+
+media_player:
+  - platform: speaker
+    id: media_player_speaker_1
+    announcement_pipeline:
+      id: media_player_speaker_1_announcement_pipeline
+      speaker: mixer_1_ch_1
+    media_pipeline:
+      id: media_player_speaker_1_media_pipeline
+      speaker: mixer_1_ch_2
