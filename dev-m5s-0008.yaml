@@ -194,216 +194,134 @@ sensor:
   - platform: ina3221
     id: ina3221_1
     address: 0x40
+    update_interval: 5s
+
     channel_1:
       shunt_resistance: 0.1 ohm
       current:
-        name: "INA3221 Channel 1 Current"
+        name: "S1 Channel 1 Current"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch1_current
+                id: pg_pmon1_ch1_current
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch1_current
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       power:
-        name: "INA3221 Channel 1 Power"
+        name: "S1 Channel 1 Power"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch1_power
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch1_power
+                id: pg_pmon1_ch1_power
                 text:
                   format: "%.3f"
                   args:
                     - x
       bus_voltage:
-
-        name: "INA3221 Channel 1 Bus Voltage"
+        name: "S1 Channel 1 Bus Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch1_bus_voltage
+                id: pg_pmon1_ch1_bus_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch1_bus_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       shunt_voltage:
-        name: "INA3221 Channel 1 Shunt Voltage"
+        name: "S1 Channel 1 Shunt Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch1_shunt_voltage
+                id: pg_pmon1_ch1_shunt_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x * 1000.0
-            - lvgl.label.update:
-                id: page_powermon2_value_ch1_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
-
     channel_2:
       shunt_resistance: 0.1 ohm
       current:
-        name: "INA3221 Channel 2 Current"
+        name: "S1 Channel 2 Current"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch2_current
+                id: pg_pmon1_ch2_current
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch2_current
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       power:
-        name: "INA3221 Channel 2 Power"
+        name: "S1 Channel 2 Power"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch2_power
+                id: pg_pmon1_ch2_power
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch2_power
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       bus_voltage:
-        name: "INA3221 Channel 2 Bus Voltage"
+        name: "S1 Channel 2 Bus Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch2_bus_voltage
+                id: pg_pmon1_ch2_bus_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch2_bus_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       shunt_voltage:
-        name: "INA3221 Channel 2 Shunt Voltage"
+        name: "S1 Channel 2 Shunt Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch2_shunt_voltage
+                id: pg_pmon1_ch2_shunt_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x * 1000.0
-            - lvgl.label.update:
-                id: page_powermon2_value_ch2_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
-
     channel_3:
       shunt_resistance: 0.1 ohm
       current:
-        name: "INA3221 Channel 3 Current"
+        name: "S1 Channel 3 Current"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch3_current
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch3_current
+                id: pg_pmon1_ch3_current
                 text:
                   format: "%.3f"
                   args:
                     - x
       power:
-        name: "INA3221 Channel 3 Power"
+        name: "S1 Channel 3 Power"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch3_power
+                id: pg_pmon1_ch3_power
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch3_power
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       bus_voltage:
-        name: "INA3221 Channel 3 Bus Voltage"
+        name: "S1 Channel 3 Bus Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch3_bus_voltage
+                id: pg_pmon1_ch3_bus_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x
-            - lvgl.label.update:
-                id: page_powermon2_value_ch3_bus_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x
-
       shunt_voltage:
-        name: "INA3221 Channel 3 Shunt Voltage"
+        name: "S1 Channel 3 Shunt Voltage"
         on_value:
           then:
             - lvgl.label.update:
-                id: page_powermon1_value_ch3_shunt_voltage
+                id: pg_pmon1_ch3_shunt_voltage
                 text:
                   format: "%.3f"
                   args:
                     - x * 1000.0
-            - lvgl.label.update:
-                id: page_powermon2_value_ch3_shunt_voltage
-                text:
-                  format: "%.3f"
-                  args:
-                    - x * 1000.0
-
-    update_interval: 5s
 
 text_sensor:
   - platform: wifi_info
@@ -481,16 +399,10 @@ lvgl:
     - disp_A
   pages:
     - !include
-        file: pages-lvgl/page-powermon.yaml
+        file: pages-lvgl/page-powermon-3.yaml
         vars:
-          page_id: page_powermon1
-          page_title: "Power monitor 1"
-
-    - !include
-        file: pages-lvgl/page-powermon-2.yaml
-        vars:
-          page_id: page_powermon2
-          page_title: "Power monitor 2"
+          page_id: pg_pmon1
+          page_title: "Power monitor S1"
           ch1_name: "Channel 1"
           ch2_name: "Channel 2"
           ch3_name: "Channel 3"

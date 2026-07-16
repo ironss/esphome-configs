@@ -13,99 +13,119 @@ widgets:
       text: ${page_title}
       text_font: heading
 
-  # Bus voltage
+  # Labels
   - label:
-      text: "Bus voltage"
+      text: " "
       text_font: text_normal
   - label:
-      id: ${page_id}_value_ch1_bus_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch2_bus_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch3_bus_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_unit_bus_voltage
-      text: "V"
-      text_font: text_normal
-
-  # Shunt voltage
-  - label:
-      text: "Shunt voltage"
+      text: "Bus"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_ch1_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch2_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch3_shunt_voltage
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_unit_shunt_voltage
-      text: "mV"
+      text: "Shunt"
       text_font: text_normal
-
-  # Current
   - label:
       text: "Current"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_ch1_current
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch2_current
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_value_ch3_current
-      grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
-  - label:
-      id: ${page_id}_unit_current
-      text: "A"
-      text_font: text_normal
-
-  # Power
-  - label:
       text: "Power"
       text_font: text_normal
+
+  # Units
   - label:
-      id: ${page_id}_value_ch1_power
+      text: " "
+      text_font: text_normal
+  - label:
+      id: ${page_id}_bus_voltage_unit
       grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+      text: "V"
+      text_font: text_normal
   - label:
-      id: ${page_id}_value_ch2_power
+      id: ${page_id}_shunt_voltage_unit
       grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+      text: "mV"
+      text_font: text_normal
   - label:
-      id: ${page_id}_value_ch3_power
+      id: ${page_id}_current_unit
       grid_cell_x_align: END
-      text: "--"
-      text_font: text_bold
+      text: "A"
+      text_font: text_normal
   - label:
-      id: ${page_id}_unit_power
+      id: ${page_id}_power_unit
+      grid_cell_x_align: END
       text: "W"
       text_font: text_normal
 
+  # Channel 1
+  - label:
+      text: ${ch1_name}
+      text_font: text_normal
+  - label:
+      id: ${page_id}_ch1_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch1_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch1_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch1_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+
+  # Channel 2
+  - label:
+      text: ${ch2_name}
+      text_font: text_normal
+  - label:
+      id: ${page_id}_ch2_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch2_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch2_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch2_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+
+  # Channel 3
+  - label:
+      text: ${ch3_name}
+      text_font: text_normal
+  - label:
+      id: ${page_id}_ch3_bus_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch3_shunt_voltage
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch3_current
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_ch3_power
+      grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
