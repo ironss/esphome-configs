@@ -2,10 +2,32 @@
 # Copyright © Stephen Irons 2026
 
 # Hardware
-# * M5Stack
-# * GPS module
-#   * GPS_TXD  ESP_RXD  GPIO16
-#   * GPS_RXD  ESP_TXD  GPIO17
+# * WX433-2
+#     * M5Stack
+#     * LoRa433 module, modified to bring OOK output to GPIO13
+#     * GPS module
+#         * GPS_TXD  ESP_RXD  GPIO16
+#         * GPS_RXD  ESP_TXD  GPIO17
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36    IRQ
+#                 GND  5 -o   o-  6 RST
+#  SX127X-MOSI    G23  7 -o   o-  8 G25    SX127x-RST
+#  SX127X-MISO    G19  9 -o   o- 10 G26
+#  SX127X-SCK     G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#  GPS-TXD        G16 15 -o   o- 16 G17    GPS-RXD
+#                 G21 17 -o   o- 18 G22
+#                  G2 19 -o   o- 20 G5     SX127x-CS
+#                 G12 21 -o   o- 22 G13    SX127x-DIO2 (OOK/ASK output)
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
 
 
 substitutions:
@@ -30,8 +52,12 @@ substitutions:
 esphome:
   name: ${device_id}
   friendly_name: ${device_name}
-  includes:
-    - untitled.wav.raw.h
+  platformio_options:
+    build_flags:
+      - -DMY_RTL433_DEVICES=DECL\\(fineoffset_wh1080\\)
+  # includes:
+  #   - untitled.wav.raw.h
+
 
   on_boot:
     then:
@@ -62,6 +88,20 @@ ota:
 logger:
 
 
+globals:
+  - id: g_wx_telemetry_dirty
+    type: bool
+    initial_value: 'false'
+
+  - id: g_wx_telemetry_blocked
+    type: bool
+    initial_value: 'false'
+
+  - id: g_attributes_sent
+    type: bool
+    initial_value: 'false'
+
+
 packages:
   core_hw: !include
     file: hw/m5stack-core.yaml
@@ -77,6 +117,31 @@ packages:
       gnss_tx_pin: GPIO17
       gnss_baudrate: 9600
       gnss_update_interval: 10s
+
+  lps_hw: !include
+    file: hw/m5stack-lps22.yaml
+    vars:
+      lps22_id: lps22_A
+      lps22_name: LPS22.A
+      lps22_i2c_bus: i2c_A
+      lps22_i2c_addr: 0x5D
+
+  rx_hw: !include
+    file: hw/m5stack-lora433-ook.yaml
+    vars:
+      rx_id: rx_A
+      rx_name: RX.A
+      rx_OOK_pin: GPIO13
+      rx_frequency: 433920000
+
+  wx: !include
+    file: hw/wx-433.yaml
+    vars:
+      wx_id: wx_A
+      wx_name: WX.A
+      rx_id: rx_A
+      wx_tx_model: "Fineoffset-WHx080"
+      wx_tx_id: 87
 
   firmware_details: !include
     file: shared/firmware_details.yaml
@@ -117,14 +182,8 @@ wifi:
           id: page_wifi_value_ipaddr
           text: " "
 
-binary_sensor:
-  - id: !extend btn_A
-    on_press:
-      then:
-        speaker.play:
-          id: speaker_1
-          data: !lambda return untitled_wav_raw;
 
+binary_sensor:
   - id: !extend btn_C
     on_press:
       then:
@@ -186,6 +245,158 @@ sensor:
       then:
         - lvgl.label.update:
             id: page_wifi_value_rssi
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+
+  - id: !extend lps22_A
+    pressure:
+      on_value:
+        then:
+          - script.execute: wx_telemetry_trigger
+          - lvgl.label.update:
+              id: page_wx_value_pressure
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+    temperature:
+      on_value:
+        then:
+          - script.execute: wx_telemetry_trigger
+          - lvgl.label.update:
+              id: page_wx_value_temperature_int
+              text:
+                format: "%.1f"
+                args:
+                  - x
+
+
+  # Temperature
+  - id: !extend wx_temperature
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_temperature
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  # Humidity
+  - id: !extend wx_humidity
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_humidity
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  # Rain
+  - id: !extend wx_rain_total
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+    #     - lvgl.label.update:
+    #         id: page_wx_value_rain_total
+    #         text:
+    #           format: "%.1f"
+    #           args:
+    #             - x
+
+  - id: !extend wx_rain_5min
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+    #     - lvgl.label.update:
+    #         id: page_wx_value_rain_5min
+    #         text:
+    #           format: "%.1f"
+    #           args:
+    #             - x
+
+  - id: !extend wx_rain_1h
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_rain_1h
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  - id: !extend wx_rain_24h
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_rain_24h
+            text:
+              format: "%.1f"
+              args:
+                - x
+
+  # Wind speed
+  - id: !extend wx_wind_avg
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_wind_speed_m_s
+            text:
+              format: "%.1f"
+              args:
+                - x
+        - lvgl.label.update:
+            id: page_wx_value_wind_speed_kn
+            text:
+              format: "%.1f"
+              args:
+                - !lambda x * 1.944
+
+  - id: !extend wx_wind_max
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        # - lvgl.label.update:
+        #     id: page_wx_value_wind_max_m_s
+        #     text:
+        #       format: "%.1f"
+        #       args:
+        #         - x
+        # - lvgl.label.update:
+        #     id: page_wx_value_wind_max_kn
+        #     text:
+        #       format: "%.1f"
+        #       args:
+        #         - !lambda x * 1.944
+
+  # Wind direction
+  - id: !extend wx_wind_dir
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        # - lvgl.label.update:
+        #     id: page_wx_value_wind_dir
+        #     text:
+        #       format: "%.1f"
+        #       args:
+        #         - x
+
+  - id: !extend wx_wind_dir_smooth
+    on_value:
+      then:
+        - script.execute: wx_telemetry_trigger
+        - lvgl.label.update:
+            id: page_wx_value_wind_dir
             text:
               format: "%.1f"
               args:
@@ -311,7 +522,14 @@ time:
 lvgl:
   displays:
     - disp_A
+  buffer_size: 8%
   pages:
+    - !include
+        file: pages-lvgl/page-wx.yaml
+        vars:
+          page_id: page_wx
+          page_title: "Weather"
+
     - !include
         file: pages-lvgl/page-location.yaml
         vars:
@@ -343,34 +561,126 @@ lvgl:
           page_title: "Firmware"
 
 
+http_request:
+  timeout: 10s
+  watchdog_timeout: 20s
 
 
-i2s_audio:
-  - id: i2s_audio_1
-    i2s_lrclk_pin: GPIO13
-    i2s_bclk_pin: GPIO12
-    i2s_mclk_pin: GPIO0
+script:
+  - id: wx_telemetry_trigger
+    then:
+      - lambda: id(g_wx_telemetry_dirty) = true;
+      - script.execute: wx_telemetry_send_throttled
 
-speaker:
-  - platform: mixer
-    id: mixer_1
-    output_speaker: speaker_1
-    source_speakers:
-      - id: mixer_1_ch_1
-      - id: mixer_1_ch_2
+  - id: wx_telemetry_send_throttled
+    then:
+      - logger.log: "Telemetry: evaluating"
+      - if:
+          condition:
+            and:
+              - lambda: 'return !id(g_wx_telemetry_blocked);'
+              - lambda: 'return id(g_wx_telemetry_dirty);'
+              - lambda: 'return id(wifi1).is_connected();'
+              - lambda: 'return id(ha_time).now().is_valid();'
+          then:
+            - logger.log: "Telemetry: sending"
+            - lambda: id(g_wx_telemetry_blocked) = true;
+            - lambda: id(g_wx_telemetry_dirty) = false;
+            - script.execute: wx_telemetry_send_now
+            - logger.log: "Telemetry: sent"
 
-  - platform: i2s_audio
-    id: speaker_1
-    dac_type: external
-    i2s_audio_id: i2s_audio_1
-    i2s_dout_pin: GPIO15
+            - if:
+                condition:
+                  lambda: 'return !id(g_attributes_sent);'
+                then:
+                  - logger.log: "Attributes: sent"
+                  - script.execute: wx_attributes_send_now
+                  - lambda: id(g_attributes_sent) = true;
 
-media_player:
-  - platform: speaker
-    id: media_player_speaker_1
-    announcement_pipeline:
-      id: media_player_speaker_1_announcement_pipeline
-      speaker: mixer_1_ch_1
-    media_pipeline:
-      id: media_player_speaker_1_media_pipeline
-      speaker: mixer_1_ch_2
+            - delay: 60s
+            - lambda: id(g_wx_telemetry_blocked) = false;
+            - logger.log: "Telemetry: unblocked"
+          else:
+            - logger.log:
+                format: "Telemetry: not sending: %d %d %d %d"
+                args:
+                  - 'id(g_wx_telemetry_blocked)'
+                  - 'id(g_wx_telemetry_dirty)'
+                  - 'id(wifi1).is_connected()'
+                  - 'id(ha_time).now().is_valid()'
+
+
+  - id: wx_telemetry_send_now
+    then:
+      - http_request.post:
+          url: "https://iot.irons.nz/api/v1/${tb_api_key}/telemetry"
+          request_headers:
+            Content-Type: application/json
+          json: !lambda |-
+            root["ts"] = id(ha_time).now().timestamp * 1000ULL;
+            JsonObject values = root["values"].to<JsonObject>();
+
+            if (!isnan(id(wx_temperature).state))      values["temperature"]       = id(wx_temperature).state;
+            if (!isnan(id(wx_humidity).state))         values["humidity"]          = id(wx_humidity).state;
+            if (!isnan(id(wx_rain_total).state))       values["rain_total"]        = id(wx_rain_total).state;
+            if (!isnan(id(wx_rain_5min).state))        values["rain_5min"]         = id(wx_rain_5min).state;
+            if (!isnan(id(wx_rain_1h).state))          values["rain_1h"]           = id(wx_rain_1h).state;
+            if (!isnan(id(wx_rain_24h).state))         values["rain_24h"]          = id(wx_rain_24h).state;
+            if (!isnan(id(wx_wind_avg).raw_state))     values["wind_avg_raw"]      = id(wx_wind_avg).raw_state;
+            if (!isnan(id(wx_wind_max).raw_state))     values["wind_max_raw"]      = id(wx_wind_max).raw_state;
+            if (!isnan(id(wx_wind_dir).raw_state))     values["wind_dir_raw"]      = id(wx_wind_dir).raw_state;
+
+            if (!isnan(id(wx_wind_avg).state))         values["wind_avg"]          = id(wx_wind_avg).state;
+            if (!isnan(id(wx_wind_max).state))         values["wind_max"]          = id(wx_wind_max).state;
+            if (!isnan(id(wx_wind_n).raw_state))       values["wind_vn_raw"]       = id(wx_wind_n).raw_state;
+            if (!isnan(id(wx_wind_e).raw_state))       values["wind_ve_raw"]       = id(wx_wind_e).raw_state;
+            if (!isnan(id(wx_wind_dir_smooth).state))  values["wind_dir_smooth"]   = id(wx_wind_dir_smooth).state;
+            if (!isnan(id(wx_wind_avg_smooth).state))  values["wind_speed_smooth"] = id(wx_wind_avg_smooth).state;
+
+            if (!isnan(id(wx_pressure).state))         values["pressure"]          = id(wx_pressure).state;
+            if (!isnan(id(wx_temperature_int).state))  values["temperature_int"]   = id(wx_temperature_int).state;
+
+            values["bootcount"] = id(g_bootcount);
+            values["uptime"] = id(uptime_s).state;
+
+
+  - id: wx_attributes_send_now
+    then:
+      - http_request.post:
+          url: "https://iot.irons.nz/api/v1/${tb_api_key}/attributes"
+          request_headers:
+            Content-Type: application/json
+          json: !lambda |-
+            root["fw_version"] = id(firmware_version).state;
+            root["build_ulid"] = id(build_ulid).state;
+
+
+# i2s_audio:
+#   - id: i2s_audio_1
+#     i2s_lrclk_pin: GPIO13
+#     i2s_bclk_pin: GPIO12
+#     i2s_mclk_pin: GPIO0
+
+# speaker:
+#   - platform: mixer
+#     id: mixer_1
+#     output_speaker: speaker_1
+#     source_speakers:
+#       - id: mixer_1_ch_1
+#       - id: mixer_1_ch_2
+
+#   - platform: i2s_audio
+#     id: speaker_1
+#     dac_type: external
+#     i2s_audio_id: i2s_audio_1
+#     i2s_dout_pin: GPIO15
+
+# media_player:
+#   - platform: speaker
+#     id: media_player_speaker_1
+#     announcement_pipeline:
+#       id: media_player_speaker_1_announcement_pipeline
+#       speaker: mixer_1_ch_1
+#     media_pipeline:
+#       id: media_player_speaker_1_media_pipeline
+#       speaker: mixer_1_ch_2

@@ -1,8 +1,28 @@
-# ESPHome hardware definition module
+# ESPHome hardware definition for M5Stack LoRa 433 module
 # Copyright © Stephen Irons 2026
 
-# Hardware definition for M5Stack LoRa 433 MHz module v1.0 (EOL)
+# M5Stack LoRa 433 MHz module v1.0 (EOL)
 # * modified to bring out SX127x DIO2 (demodulated OOK/ASK output) to a pin
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36    IRQ
+#                 GND  5 -o   o-  6 RST
+#  SX127X-MOSI    G23  7 -o   o-  8 G25    SX127x-RST
+#  SX127X-MISO    G19  9 -o   o- 10 G26
+#  SX127X-SCK     G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#                 G21 17 -o   o- 18 G22
+#                  G2 19 -o   o- 20 G5     SX127x-CS
+#                 G12 21 -o   o- 22 G13    SX127x-DIO2 (OOK/ASK output)
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
 
 
 sx127x:

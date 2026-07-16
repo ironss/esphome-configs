@@ -1,0 +1,41 @@
+# ESPHome hardware definition for LPS22 pressure sensor
+# Copyright © Stephen Irons 2026
+
+# M5Stack prototype module with LPS22 pressure sensor
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#         SDA     G21 17 -o   o- 18 G22     SCL
+#                  G2 19 -o   o- 20 G5
+#                 G12 21 -o   o- 22 G13
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
+
+
+sensor:
+  - platform: lps22
+    id: ${lps22_id}
+    i2c_id: ${lps22_i2c_bus}
+    address: ${lps22_i2c_addr}
+
+    pressure:
+      id: wx_pressure
+      name: "Pressure"
+      accuracy_decimals: 1
+
+    temperature:
+      id: wx_temperature_int
+      name: "Temperature int"
+      accuracy_decimals: 1

@@ -1,4 +1,4 @@
-# ESPHome application definition
+# ESPHome application definition for Fine-offset weather station
 # Copyright © Stephen Irons 2026
 
 # Uses rtl-433 component

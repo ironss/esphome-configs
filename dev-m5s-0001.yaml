@@ -5,6 +5,26 @@
 # * WX433-1
 #     * M5Stack
 #     * LoRa433 module, modified to bring OOK output to GPIO13
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36    IRQ
+#                 GND  5 -o   o-  6 RST
+#  SX127X-MOSI    G23  7 -o   o-  8 G25    SX127x-RST
+#  SX127X-MISO    G19  9 -o   o- 10 G26
+#  SX127X-SCK     G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#                 G21 17 -o   o- 18 G22
+#                  G2 19 -o   o- 20 G5     SX127x-CS
+#                 G12 21 -o   o- 22 G13    SX127x-DIO2 (OOK/ASK output)
+#                 G15 25 -o   o- 26 G0
+#                HPWR 27 -o   o- 28 G34
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
 
 
 substitutions:
@@ -82,17 +102,8 @@ packages:
     vars:
       invert_colors: true
 
-  firmware_details: !include
-    file: shared/firmware_details.yaml
-
-  common: !include
-    file: shared/debug-heap.yaml
-
-  wifi: !include
-    file: shared/wifi.yaml
-
   lps_hw: !include
-    file: hw/lps22.yaml
+    file: hw/m5stack-lps22.yaml
     vars:
       lps22_id: lps22_A
       lps22_name: LPS22.A
@@ -115,6 +126,15 @@ packages:
       rx_id: rx_A
       wx_tx_model: "Fineoffset-WHx080"
       wx_tx_id: 87
+
+  firmware_details: !include
+    file: shared/firmware_details.yaml
+
+  common: !include
+    file: shared/debug-heap.yaml
+
+  wifi: !include
+    file: shared/wifi.yaml
 
   fonts: !include
     file: fonts/fonts-m5stack.yaml
