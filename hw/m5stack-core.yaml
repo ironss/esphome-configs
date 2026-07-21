@@ -1,50 +1,78 @@
 # Configuration for M5Stack Core Basic
 
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#     I2C-SDA     G21 17 -o   o- 18 G22     I2C-SCL
+#                  G2 19 -o   o- 20 G5
+#    I2S-LRCK     G12 21 -o   o- 22 G13     I2S-SCLK
+#     I2S-OUT     G15 25 -o   o- 26 G0      I2S-MCLK
+#                HPWR 27 -o   o- 28 G34     I2S-IN
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
+
 binary_sensor:
-  - platform: gpio
+  - id: btn_A
+    platform: gpio
     pin:
       number: GPIO39
       inverted: true
     name: Button A
-    id: btn_A
 
-  - platform: gpio
+  - id: btn_B
+    platform: gpio
     pin:
       number: GPIO38
       inverted: true
     name: Button B
-    id: btn_B
 
-  - platform: gpio
+  - id: btn_C
+    platform: gpio
     pin:
       number: GPIO37
       inverted: true
     name: Button C
-    id: btn_C
 
 
 output:
-  - platform: ledc
+  - id: lcd_bl
+    platform: ledc
     pin: GPIO32
     inverted: false
-    id: lcd_bl
 
 
 spi:
-  - clk_pin: GPIO18
+  - id: spi_A
+    clk_pin: GPIO18
     mosi_pin: GPIO23
     miso_pin: GPIO19
-    id: spi_A
+
 
 i2c:
-  - sda: GPIO21
+  - id: i2c_A
+    sda: GPIO21
     scl: GPIO22
     scan: true
-    id: i2c_A
+
+i2s_audio:
+  - id: i2s_A
+    i2s_lrclk_pin: GPIO12
+    i2s_bclk_pin: GPIO13
+    i2s_mclk_pin: GPIO0
+
 
 display:
-  - platform: mipi_spi
-    id: disp_A
+  - id: disp_A
+    platform: mipi_spi
     model: ILI9341
     reset_pin: GPIO33
     cs_pin: GPIO14

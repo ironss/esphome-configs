@@ -1,0 +1,92 @@
+# ESPHome configuration for M5Stack Audio module
+# Copyright © Stephen Irons 2026
+
+# Hardware
+#   * M5Stack Audio module
+#
+# Bus pin usage
+#
+#                         +---+
+#                 GND  1 -o   o-  2
+#                 GND  3 -o   o-  4 G36
+#                 GND  5 -o   o-  6 RST
+#                 G23  7 -o   o-  8 G25
+#                 G19  9 -o   o- 10 G26
+#                 G18 11 -o   o- 12 3V3
+#                  G3 13 -o   o- 14 G1
+#                 G16 15 -o   o- 16 G17
+#     I2C-SDA     G21 17 -o   o- 18 G22     I2C-SCL
+#                  G2 19 -o   o- 20 G5
+#    I2S-LRCK     G12 21 -o   o- 22 G13     I2S-SCLK
+#     I2S-OUT     G15 25 -o   o- 26 G0      I2S-MCLK
+#                HPWR 27 -o   o- 28 G34     I2S-IN
+#                HPWR 29 -o   o- 30 5V
+#                HPWR 31 -o   o- 32 BATT
+#                         +---+
+#
+# I2C devices:
+#   * 0x33: M5Stack controller
+#   * 0x10: ES8388 codec
+#
+# Parameters
+#  * audio_id: the base ID for the audio module, used to generate unique IDs for components
+#  * i2c_bus: The I2C bus to use for the audio module
+#  * es8388_addr: The I2C address of the ES8388 codec
+#  * controller_addr: The I2C address of the M5Stack controller
+#
+
+globals:
+  # - id: ${audio_id}_led_1_color
+  #   type: esphome::Color
+  #   initial_value: 'esphome::Color(0, 0, 0)'
+
+  # - id: ${audio_id}_led_2_color
+  #   type: esphome::Color
+  #   initial_value: 'esphome::Color(0, 0, 0)'
+
+  # - id: ${audio_id}_led_3_color
+  #   type: esphome::Color
+  #   initial_value: 'esphome::Color(0, 0, 0)'
+
+
+script:
+  - id: ${audio_id}_set_leds
+    parameters:
+      color_1: esphome::Color
+      color_2: esphome::Color
+      color_3: esphome::Color
+      brightness: float
+    then:
+      - lambda: |-
+          // id(${audio_id}_led_1_color) = color_1;
+          // id(${audio_id}_led_2_color) = color_2;
+          // id(${audio_id}_led_3_color) = color_3;
+
+          const uint8_t payload[] = {
+              0x40, color_1.r, 0x41, color_1.g, 0x42, color_1.b,
+              0x43, color_2.r, 0x44, color_2.g, 0x45, color_2.b,
+              0x46, color_3.r, 0x49, color_3.g, 0x4F, color_3.b,
+          };
+
+          if (id(${audio_id}_ctlr).write(payload, sizeof(payload)) != esphome::i2c::ERROR_OK) {
+            ESP_LOGW("m5s_audio", "failed to write RGB payload");
+          }
+
+
+i2c_device:
+  - id: ${audio_id}_ctlr
+    address: ${controller_addr}
+
+audio_dac:
+  - id: ${audio_id}_dac
+    platform: es8388
+    address: ${es8388_addr}
+    i2c_id: ${i2c_bus}
+
+speaker:
+  - id: ${audio_id}_spkr
+    platform: i2s_audio
+    dac_type: external
+    i2s_audio_id: ${i2s_bus}
+    i2s_dout_pin: GPIO15
+    audio_dac: ${audio_id}_dac
