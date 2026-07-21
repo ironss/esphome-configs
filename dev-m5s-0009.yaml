@@ -137,9 +137,9 @@ binary_sensor:
       then:
         - script.execute:
             id: audio_A_set_leds
-            color_1: !lambda return esphome::Color(0xFF, 0x00, 0x00);
-            color_2: !lambda return esphome::Color(0x00, 0xF0, 0x00);
-            color_3: !lambda return esphome::Color(0xFF, 0x00, 0xFF);
+            led_1: !lambda return esphome::Color(0xFF, 0x00, 0x00);
+            led_2: !lambda return esphome::Color(0x00, 0xF0, 0x00);
+            led_3: !lambda return esphome::Color(0xFF, 0x00, 0xFF);
             brightness: 1.0
 
         - lambda: |-
