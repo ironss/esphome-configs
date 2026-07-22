@@ -87,6 +87,7 @@ packages:
     file: hw/m5stack-audio.yaml
     vars:
       audio_id: audio_A
+      audio_name: "Audio A"
       i2s_bus: i2s_A
       i2c_bus: i2c_A
       es8388_addr: 0x10
@@ -131,17 +132,11 @@ wifi:
           id: page_wifi_value_ipaddr
           text: " "
 
+
 binary_sensor:
   - id: !extend btn_A
     on_press:
       then:
-        - script.execute:
-            id: audio_A_set_leds
-            led_1: !lambda return esphome::Color(0xFF, 0x00, 0x00);
-            led_2: !lambda return esphome::Color(0x00, 0xF0, 0x00);
-            led_3: !lambda return esphome::Color(0xFF, 0x00, 0xFF);
-            brightness: 1.0
-
         - lambda: |-
             id(audio_A_dac).set_mute_off();
             id(audio_A_dac).set_volume(1.0f);
@@ -196,6 +191,7 @@ binary_sensor:
                 }
               }
               return tone;
+
         - speaker.finish: audio_A_spkr
 
 
