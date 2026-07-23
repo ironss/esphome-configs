@@ -75,6 +75,14 @@ ota:
 
 
 logger:
+  # level: VERBOSE
+  # initial_level: DEBUG
+  # logs:
+  #   sendspin.media_player: VERBOSE
+  #   sendspin.decoder: VERBOSE
+  #   sendspin.player: VERBOSE
+  #   sendspin.sync_task: VERBOSE
+  #   sendspin.ring_buffer: VERBOSE
 
 
 packages:
@@ -150,49 +158,49 @@ binary_sensor:
           # id(audio_A_dac).write_byte(0x29, 0x38);
           # id(audio_A_dac).write_byte(0x2A, 0xD0);
 
-        - speaker.play:
-            id: audio_A_spkr
-            data: !lambda |-
-              // Generate a 200 ms 1 kHz-ish square wave as 16-bit stereo PCM at 16 kHz.
-              // This avoids any mono-slot ambiguity on the ES8388 path.
-              std::vector<uint8_t> tone;
-              tone.reserve(6400 * 4);
-              for (size_t index = 0; index < 3200; index++) {
-                {
-                  const int16_t sample = ((index / 16) % 2 == 0) ? 24576 : -24576;
-                  const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
-                  const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
-                  tone.push_back(low);
-                  tone.push_back(high);
-                }
-                {
-                  const int16_t sample = ((index / 12) % 2 == 0) ? 24576 : -24576;
-                  const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
-                  const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
-                  tone.push_back(low);
-                  tone.push_back(high);
-                }
-              }
-              for (size_t index = 0; index < 3200; index++) {
-                {
-                  const int16_t sample = ((index / 12) % 2 == 0) ? 24576 : -24576;
-                  const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
-                  const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
-                  tone.push_back(low);
-                  tone.push_back(high);
-                }
+        # - speaker.play:
+        #     id: mixer_1_ch_3_tones
+        #     data: !lambda |-
+        #       // Generate a 200 ms 1 kHz-ish square wave as 16-bit stereo PCM at 16 kHz.
+        #       // This avoids any mono-slot ambiguity on the ES8388 path.
+        #       std::vector<uint8_t> tone;
+        #       tone.reserve(6400 * 4);
+        #       for (size_t index = 0; index < 3200; index++) {
+        #         {
+        #           const int16_t sample = ((index / 16) % 2 == 0) ? 24576 : -24576;
+        #           const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
+        #           const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
+        #           tone.push_back(low);
+        #           tone.push_back(high);
+        #         }
+        #         {
+        #           const int16_t sample = ((index / 12) % 2 == 0) ? 24576 : -24576;
+        #           const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
+        #           const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
+        #           tone.push_back(low);
+        #           tone.push_back(high);
+        #         }
+        #       }
+        #       for (size_t index = 0; index < 3200; index++) {
+        #         {
+        #           const int16_t sample = ((index / 12) % 2 == 0) ? 24576 : -24576;
+        #           const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
+        #           const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
+        #           tone.push_back(low);
+        #           tone.push_back(high);
+        #         }
 
-                {
-                  const int16_t sample = ((index / 8) % 2 == 0) ? 24576 : -24576;
-                  const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
-                  const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
-                  tone.push_back(low);
-                  tone.push_back(high);
-                }
-              }
-              return tone;
+        #         {
+        #           const int16_t sample = ((index / 8) % 2 == 0) ? 24576 : -24576;
+        #           const uint8_t low = static_cast<uint8_t>(sample & 0xFF);
+        #           const uint8_t high = static_cast<uint8_t>((sample >> 8) & 0xFF);
+        #           tone.push_back(low);
+        #           tone.push_back(high);
+        #         }
+        #       }
+        #       return tone;
 
-        - speaker.finish: audio_A_spkr
+        # - speaker.finish: mixer_1_ch_3_tones
 
 
   - id: !extend btn_C
@@ -202,51 +210,51 @@ binary_sensor:
 
 
 sensor:
-  - platform: internal_temperature
-    id: internal_temperature_C
-    name: "Internal Temperature"
-    update_interval: 15s
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_environment_value_temperature
-            text:
-              format: "%.1f"
-              args:
-                - x
+  # - platform: internal_temperature
+  #   id: internal_temperature_C
+  #   name: "Internal Temperature"
+  #   update_interval: 15s
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_environment_value_temperature
+  #           text:
+  #             format: "%.1f"
+  #             args:
+  #               - x
 
-  - platform: debug
-    loop_time:
-      id: loop_time_ms
-      name: "Loop time"
-      on_value:
-        then:
-          - lvgl.label.update:
-              id: page_diag_value_loop_time
-              text:
-                format: "%.1f"
-                args:
-                  - x
+  # - platform: debug
+  #   loop_time:
+  #     id: loop_time_ms
+  #     name: "Loop time"
+  #     on_value:
+  #       then:
+  #         - lvgl.label.update:
+  #             id: page_diag_value_loop_time
+  #             text:
+  #               format: "%.1f"
+  #               args:
+  #                 - x
 
-  - id: !extend uptime_s
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_diag_value_uptime
-            text:
-              format: "%.1f"
-              args:
-                - 'x / 3600.0'
+  # - id: !extend uptime_s
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_diag_value_uptime
+  #           text:
+  #             format: "%.1f"
+  #             args:
+  #               - 'x / 3600.0'
 
-  - id: !extend bootcount
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_diag_value_bootcount
-            text:
-              format: "%.0f"
-              args:
-                - x
+  # - id: !extend bootcount
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_diag_value_bootcount
+  #           text:
+  #             format: "%.0f"
+  #             args:
+  #                - x
 
   - platform: wifi_signal
     id: wifi_level_dBm
@@ -297,35 +305,35 @@ text_sensor:
                 args:
                   - x.c_str()
 
-  - id: !extend firmware_version
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_firmware_value_firmware
-            text:
-              format: "%s"
-              args:
-                - x.c_str()
+  # - id: !extend firmware_version
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_firmware
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
 
-  - id: !extend build_ulid
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_firmware_value_build_ulid
-            text:
-              format: "%s"
-              args:
-                - x.c_str()
+  # - id: !extend build_ulid
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_build_ulid
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
 
-  - id: !extend esphome_version
-    on_value:
-      then:
-        - lvgl.label.update:
-            id: page_firmware_value_esphome_version
-            text:
-              format: "%s"
-              args:
-                - x.c_str()
+  # - id: !extend esphome_version
+  #   on_value:
+  #     then:
+  #       - lvgl.label.update:
+  #           id: page_firmware_value_esphome_version
+  #           text:
+  #             format: "%s"
+  #             args:
+  #               - x.c_str()
 
 
 time:
@@ -356,59 +364,59 @@ lvgl:
           page_id: page_wifi
           page_title: "Wi-Fi"
 
-    - !include
-        file: pages-lvgl/page-diag.yaml
-        vars:
-          page_id: page_diag
-          page_title: "Diagnostics"
+    # - !include
+    #     file: pages-lvgl/page-diag.yaml
+    #     vars:
+    #       page_id: page_diag
+    #       page_title: "Diagnostics"
 
-    - !include
-        file: pages-lvgl/page-environment.yaml
-        vars:
-          page_id: page_environment
-          page_title: "Environment"
+    # - !include
+    #     file: pages-lvgl/page-environment.yaml
+    #     vars:
+    #       page_id: page_environment
+    #       page_title: "Environment"
 
-    - !include
-        file: pages-lvgl/page-firmware.yaml
-        vars:
-          page_id: page_firmware
-          page_title: "Firmware"
+    # - !include
+    #     file: pages-lvgl/page-firmware.yaml
+    #     vars:
+    #       page_id: page_firmware
+    #       page_title: "Firmware"
 
 
 speaker:
   # - platform: mixer
   #   id: mixer_1
-  #   output_speaker: speaker_1
+  #   output_speaker: audio_A_spkr
   #   source_speakers:
-  #     - id: mixer_1_ch_1
-  #     - id: mixer_1_ch_2
+  #     - id: mixer_1_ch_1_announcements
+  #     - id: mixer_1_ch_2_media
+  #     - id: mixer_1_ch_3_tones
 
   - id: !extend audio_A_spkr
-    sample_rate: 32000
+    buffer_duration: 50ms
+    timeout: 5s
+    sample_rate: 16000
     bits_per_sample: 16bit
     channel: stereo
 
-# select:
-#   - platform: es8388
-#     es8388_id: audio_dac_1
-#     dac_output:
-#       name: "DAC output"
-#     adc_input_mic:
-#       name: "ADC mic input"
 
-# media_player:
-#   - platform: speaker
-#     id: media_player_speaker_1
-#     announcement_pipeline:
-#       id: media_player_speaker_1_announcement_pipeline
-#       speaker: mixer_1_ch_1
-#     media_pipeline:
-#       id: media_player_speaker_1_media_pipeline
-#       speaker: mixer_1_ch_2
-
-# i2c_device:
-#   id: m5s_audio_1
-#   address: 0x33
+media_player:
+  - platform: speaker_source
+    id: ss_media_player
+    name: "Media Player"
+    media_pipeline:
+      id: ss_media_player_media_pipeline
+      format: NONE
+      # speaker: mixer_1_ch_2_media
+      speaker: audio_A_spkr
+      sources:
+        - media_source_1
 
 
-# sendspin:
+sendspin:
+
+media_source:
+  - platform: sendspin
+    id: media_source_1
+    buffer_size: 25000
+    sample_rate: 16000
