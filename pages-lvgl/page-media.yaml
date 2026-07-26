@@ -1,0 +1,80 @@
+# Copyright © Stephen Irons 2026
+
+
+# id: pg_media1
+layout:
+  type: grid
+  grid_rows: [ content, content, content, content, content, content, content, content, content, content ]
+  grid_columns: [ content, content, content ]
+
+widgets:
+  # Title
+  - label:
+      grid_cell_column_span: 3
+      text: ${page_title}
+      text_font: heading
+
+  - label:
+      text: "Album"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_album
+    #   grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_album_unit
+      text: " "
+      text_font: text_normal
+
+  - label:
+      text: "Album artist"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_album_artist
+    #   grid_cell_x_align: END
+      text: "--"
+      text_font: text_bold
+  - label:
+      id: ${page_id}_album_artist_unit
+      text: " "
+      text_font: text_normal
+
+  - label:
+      text: "Artist"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_artist
+    #   grid_cell_x_align: END
+      text: " "
+      text_font: text_bold
+  - label:
+      id: ${page_id}_artist_unit
+      text: " "
+      text_font: text_normal
+
+  - label:
+      text: "Track"
+      text_font: text_normal
+  - label:
+      id: ${page_id}_track
+    #   grid_cell_x_align: END
+      text: " "
+      text_font: text_bold
+  - label:
+      id: ${page_id}_track_unit
+      text: " "
+      text_font: text_normal
+
+  - label:
+      text: " "
+      text_font: text_normal
+  - label:
+      id: ${page_id}_track_progress
+      grid_cell_x_align: END
+      text: " "
+      text_font: text_bold
+  - label:
+      id: ${page_id}_track_duration
+      text: " "
+      text_font: text_bold

@@ -122,22 +122,22 @@ wifi:
   on_connect:
     then:
       - lvgl.label.update:
-          id: page_wifi_value_state
+          id: pg_wifi_state
           text: "Connected"
 
   on_disconnect:
     then:
       - lvgl.label.update:
-          id: page_wifi_value_state
+          id: pg_wifi_state
           text: "Disconnected"
       - lvgl.label.update:
-          id: page_wifi_value_ssid
+          id: pg_wifi_ssid
           text: " "
       - lvgl.label.update:
-          id: page_wifi_value_rssi
+          id: pg_wifi_rssi
           text: "--"
       - lvgl.label.update:
-          id: page_wifi_value_ipaddr
+          id: pg_wifi_ipaddr
           text: " "
 
 
@@ -263,12 +263,37 @@ sensor:
     on_value:
       then:
         - lvgl.label.update:
-            id: page_wifi_value_rssi
+            id: pg_wifi_rssi
             text:
               format: "%.1f"
               args:
                 - x
 
+
+  # Sendspin
+  - platform: sendspin
+    type: track_duration
+    id: sendspin_track_duration
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_track_duration
+            text:
+              format: "%.1f"
+              args:
+                - 'x / 1000.0'
+
+  - platform: sendspin
+    type: track_progress
+    id: sendspin_track_progress
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_track_progress
+            text:
+              format: "%.0f"
+              args:
+                - 'x / 1000.0'
 
 text_sensor:
   - platform: wifi_info
@@ -277,7 +302,7 @@ text_sensor:
       on_value:
         then:
           - lvgl.label.update:
-              id: page_wifi_value_ipaddr
+              id: pg_wifi_ipaddr
               text:
                 format: "%s"
                 args:
@@ -288,7 +313,7 @@ text_sensor:
       on_value:
         then:
           - lvgl.label.update:
-              id: page_wifi_value_ssid
+              id: pg_wifi_ssid
               text:
                 format: "%s"
                 args:
@@ -299,7 +324,7 @@ text_sensor:
       on_value:
         then:
           - lvgl.label.update:
-              id: page_wifi_value_macaddr
+              id: pg_wifi_macaddr
               text:
                 format: "%s"
                 args:
@@ -335,6 +360,69 @@ text_sensor:
   #             args:
   #               - x.c_str()
 
+  # Sendspin
+  - platform: sendspin
+    type: title
+    id: sendspin_track_title
+    # name: Track Title
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_track
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - platform: sendspin
+    type: artist
+    id: sendspin_track_artist
+    # name: Artist
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_artist
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - platform: sendspin
+    type: album
+    id: sendspin_album
+    # name: Album
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_album
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  - platform: sendspin
+    type: album_artist
+    id: sendspin_album_artist
+    # name: Album artist
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: pg_media1_album_artist
+            text:
+              format: "%s"
+              args:
+                - x.c_str()
+
+  # - platform: sendspin
+  #   type: year
+  #   id: sendspin_track_year
+  #   # name: Year
+
+  # - platform: sendspin
+  #   type: track
+  #   id: sendspin_track_number
+  #   # name: Track Number
+
 
 time:
   - platform: homeassistant
@@ -359,9 +447,15 @@ lvgl:
 
   pages:
     - !include
+        file: pages-lvgl/page-media.yaml
+        vars:
+          page_id: pg_media1
+          page_title: "Sendspin"
+
+    - !include
         file: pages-lvgl/page-wifi.yaml
         vars:
-          page_id: page_wifi
+          page_id: pg_wifi
           page_title: "Wi-Fi"
 
     # - !include

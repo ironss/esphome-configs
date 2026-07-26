@@ -1,4 +1,5 @@
-id: page_wifi
+# Copyright © Stephen Irons 2026
+
 layout:
   type: grid
   grid_rows: [ content, content, content, content, content, content, content, content, content, content ]
@@ -16,12 +17,12 @@ widgets:
       text: "State"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_state
+      id: ${page_id}_state
       grid_cell_x_align: START
       text: "--"
       text_font: text_bold
   - label:
-      id: ${page_id}_unit_state
+      id: ${page_id}_state_unit
       text: " "
       text_font: text_normal
 
@@ -29,12 +30,12 @@ widgets:
       text: "SSID"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_ssid
+      id: ${page_id}_ssid
       grid_cell_x_align: START
       text: "--"
       text_font: text_bold
   - label:
-      id: ${page_id}_unit_ssid
+      id: ${page_id}_ssid_unit
       text: " "
       text_font: text_normal
 
@@ -42,12 +43,12 @@ widgets:
       text: "RSSI"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_rssi
+      id: ${page_id}_rssi
       grid_cell_x_align: END
       text: "--"
       text_font: text_bold
   - label:
-      id: ${page_id}_unit_rssi
+      id: ${page_id}_rssi_unit
       text: "dBm"
       text_font: text_normal
 
@@ -55,12 +56,12 @@ widgets:
       text: "IP"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_ipaddr
+      id: ${page_id}_ipaddr
       grid_cell_x_align: START
       text: "--"
       text_font: text_bold
   - label:
-      id: ${page_id}_unit_ipaddr
+      id: ${page_id}_ipaddr_unit
       text: " "
       text_font: text_normal
 
@@ -68,11 +69,11 @@ widgets:
       text: "MAC"
       text_font: text_normal
   - label:
-      id: ${page_id}_value_macaddr
+      id: ${page_id}_macaddr
       grid_cell_x_align: START
       text: "--"
       text_font: text_bold
   - label:
-      id: ${page_id}_unit_macaddr
+      id: ${page_id}_macaddr_unit
       text: " "
       text_font: text_normal
