@@ -394,7 +394,7 @@ speaker:
 
   - id: !extend audio_A_spkr
     buffer_duration: 50ms
-    timeout: 5s
+    timeout: 15s
     sample_rate: 16000
     bits_per_sample: 16bit
     channel: stereo
